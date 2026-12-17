@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aloha ʻĪlio Rescue · Adopt a Dog</title>
+<meta name="description" content="Meet the dogs of Aloha ʻĪlio Rescue on Hawaiʻi Island and find your new best friend.">
+<meta name="theme-color" content="#0f6e6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aloha ʻĪlio">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f6e6e; --teal-d:#0a5252; --teal-l:#e3f3f1;
+  --coral:#e8604c; --coral-d:#c94a37; --sun:#f6b84b;
+  --sand:#fbf6ee; --card:#ffffff; --ink:#24312f; --muted:#66736f; --line:#e9e2d6;
+  --r:18px; --shadow:0 6px 20px rgba(30,50,45,.10);
+  --head:'Fredoka',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--sand);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--teal)}
+button{font:inherit;cursor:pointer}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;padding-top:env(safe-area-inset-top);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font-family:var(--head);font-weight:600;font-size:1.25rem;letter-spacing:.2px}
+.brand small{display:block;font-size:.72rem;opacity:.85;font-weight:600;margin-top:-3px}
+nav.tabs{margin-left:auto;display:flex;gap:4px}
+nav.tabs a{color:#fff;text-decoration:none;font-weight:700;font-size:.95rem;padding:8px 12px;border-radius:999px;opacity:.85}
+nav.tabs a.on{background:rgba(255,255,255,.18);opacity:1}
+@media (max-width:640px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));margin:0;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+  nav.tabs a{color:var(--muted);display:flex;flex-direction:column;align-items:center;font-size:.75rem;padding:4px 8px;opacity:1}
+  nav.tabs a.on{background:none;color:var(--teal)}
+  nav.tabs a .ic{font-size:1.35rem;line-height:1}
+  main{padding-bottom:84px}
+}
+@media (min-width:641px){ nav.tabs .ic{display:none} }
+
+.demo{background:#fff4d6;color:#6b4e00;font-size:.85rem;text-align:center;padding:7px 12px;border-bottom:1px solid #f0dfa8}
+
+/* event banner */
+.evbanner{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,var(--coral),#f0834f);color:#fff;border-radius:var(--r);padding:12px 14px;margin:16px 0 0;text-decoration:none;box-shadow:var(--shadow)}
+.evbanner .d{background:#fff;color:var(--coral-d);border-radius:12px;text-align:center;min-width:52px;padding:4px 6px;font-family:var(--head);line-height:1.05}
+.evbanner .d b{display:block;font-size:1.4rem}
+.evbanner .d span{font-size:.72rem;text-transform:uppercase;font-weight:700}
+.evbanner .t{font-weight:800}
+.evbanner .s{font-size:.88rem;opacity:.95}
+.evbanner .go{margin-left:auto;font-size:1.4rem}
+
+/* dog of the day */
+.dotd{margin:18px 0 8px;background:var(--card);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);display:grid;grid-template-columns:1.15fr 1fr;cursor:pointer;text-decoration:none;color:inherit}
+.dotd .ph{position:relative;aspect-ratio:4/3;background:#ddd}
+.dotd .ph img{width:100%;height:100%;object-fit:cover}
+.dotd .ribbon{position:absolute;top:14px;left:14px;background:var(--sun);color:#4a3300;font-family:var(--head);font-weight:600;padding:6px 14px;border-radius:999px;font-size:.95rem;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.dotd .tx{padding:22px 24px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.dotd h2{font-size:2.3rem;color:var(--teal-d)}
+.dotd .tag{font-size:1.1rem;font-weight:700;color:var(--coral-d)}
+.dotd p{margin:0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 20px;font-weight:800;text-decoration:none;font-size:1rem}
+.btn.pri{background:var(--coral);color:#fff}
+.btn.pri:active{background:var(--coral-d)}
+.btn.sec{background:var(--teal-l);color:var(--teal-d)}
+.btn.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal-l)}
+@media (max-width:760px){
+  .dotd{grid-template-columns:1fr}
+  .dotd .tx{padding:16px 18px 20px}
+  .dotd h2{font-size:1.9rem}
+}
+
+/* filters */
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:26px 0 10px}
+.sechead h2{font-size:1.5rem}
+.sechead span{color:var(--muted);font-size:.9rem;font-weight:700}
+.search{width:100%;border:2px solid var(--line);background:#fff;border-radius:999px;padding:11px 16px;font:inherit;outline:none}
+.search:focus{border-color:var(--teal)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:12px 0 30px}
+@media (max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.card .ph{position:relative;aspect-ratio:1/1;background:#ddd}
+.heart{position:absolute;top:8px;right:8px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:1.3rem;line-height:1;display:grid;place-items:center;color:#b9b2a8;transition:transform .15s}
+.heart.on{color:var(--coral)}
+.heart:active{transform:scale(.85)}
+.heart.pop{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.btn.saved{color:var(--coral-d)}
+.btn.pop{animation:pop .35s}
+.chip.fav.on{background:var(--coral);border-color:var(--coral)}
+.favbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px;margin:10px 0 0}
+.favbar span{font-weight:700;flex:1;min-width:160px}
+.note{background:#fff;border-left:5px solid var(--coral);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;margin:16px 0 0;display:flex;gap:10px;align-items:flex-start}
+.note button{margin-left:auto;border:0;background:none;font-size:1.1rem;color:var(--muted)}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:10px;left:10px;font-size:.72rem;font-weight:800;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.3px}
+.badge.pend{background:#fff;color:var(--coral-d)}
+.badge.new{background:var(--sun);color:#4a3300}
+.badge.urg{background:var(--coral);color:#fff}
+.card .tx{padding:10px 12px 14px}
+.card h3{font-size:1.25rem;color:var(--teal-d)}
+.card .meta{font-size:.85rem;color:var(--muted);font-weight:700}
+.card .line{font-size:.88rem;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+/* profile */
+.back{display:inline-flex;align-items:center;gap:6px;margin:14px 0 6px;font-weight:800;text-decoration:none}
+.prof{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;margin-bottom:30px}
+@media (max-width:760px){.prof{grid-template-columns:1fr;gap:14px}}
+.gal{position:relative}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:22px;box-shadow:var(--shadow);scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides img{flex:none;width:100%;aspect-ratio:1/1;object-fit:cover;scroll-snap-align:start;background:#ddd}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--teal)}
+.prof h1{font-size:2.4rem;color:var(--teal-d)}
+.prof .tag{font-size:1.1rem;font-weight:800;color:var(--coral-d);margin:2px 0 12px}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.fact{background:#fff;border-radius:14px;padding:9px 12px;border:1px solid var(--line)}
+.fact small{display:block;color:var(--muted);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.fact b{font-size:1rem}
+.gw{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gw span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.gw .y{background:#e7f6ea;border-color:#bfe5c7;color:#1f6b33}
+.gw .n{background:#fdeceb;border-color:#f6c9c3;color:#9b2f22}
+.story{white-space:pre-line;margin:12px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stick{position:sticky;bottom:0}
+@media (max-width:640px){
+  .actions.stickm{position:fixed;left:0;right:0;bottom:62px;padding:10px 16px calc(10px + env(safe-area-inset-bottom)*0);background:linear-gradient(180deg,rgba(251,246,238,0),var(--sand) 35%);margin:0;z-index:15}
+  .actions.stickm .btn{flex:1}
+  .actions.stickm .btn.ico{flex:none;width:52px;height:52px;padding:0;border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+  .actions.stickm .btn.ico .l{display:none}
+  .actions.stickm .btn.ico .i{font-size:1.4rem}
+  .prof{padding-bottom:70px}
+}
+.pendnote{background:#fff4e6;border:1px solid #f6d5a8;border-radius:14px;padding:10px 12px;font-weight:700;color:#7a4a05;margin:10px 0}
+
+/* events */
+.evlist{display:flex;flex-direction:column;gap:14px;margin:14px 0 30px}
+.ev{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:16px;display:grid;grid-template-columns:70px 1fr;gap:14px}
+.ev .d{background:var(--teal);color:#fff;border-radius:14px;text-align:center;padding:8px 4px;font-family:var(--head);align-self:start}
+.ev .d b{display:block;font-size:1.7rem;line-height:1}
+.ev .d span{font-size:.75rem;font-weight:700;text-transform:uppercase}
+.ev h3{font-size:1.25rem;color:var(--teal-d)}
+.ev .when{font-weight:800;color:var(--coral-d);font-size:.92rem}
+.ev .where{font-weight:700;font-size:.92rem}
+.ev p{margin:6px 0}
+.ev .actions{margin-top:8px}
+.ev .btn{padding:8px 14px;font-size:.9rem}
+
+/* adopt page */
+/* news */
+.news{display:flex;flex-direction:column;gap:14px;margin:14px 0 30px}
+.post{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.post.pin{outline:3px solid var(--sun)}
+.post img{width:100%;max-height:420px;object-fit:cover}
+.post .tx{padding:14px 16px}
+.post h3{font-size:1.3rem;color:var(--teal-d);margin:6px 0 4px}
+.post p{margin:6px 0;white-space:pre-line}
+.post .when{color:var(--muted);font-size:.82rem;font-weight:700}
+.kind{display:inline-block;font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 10px;border-radius:999px;background:var(--teal-l);color:var(--teal-d)}
+.kind.adopted{background:#ffe3dc;color:var(--coral-d)}
+.kind.volunteer{background:#e3f3f1;color:var(--teal-d)}
+.kind.wish{background:#fff1cc;color:#6b4e00}
+.newsteaser{display:flex;gap:12px;align-items:center;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:10px;margin:14px 0 0;text-decoration:none;color:inherit}
+.newsteaser img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
+.newsteaser .em{width:64px;height:64px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:2rem;background:var(--teal-l)}
+.newsteaser b{display:block;color:var(--teal-d)}
+.newsteaser small{color:var(--muted);font-weight:700}
+.newsteaser .go{margin-left:auto;color:var(--muted);font-size:1.4rem}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps li{counter-increment:s;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px 14px 60px;position:relative;margin-bottom:12px}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;font-family:var(--head);font-weight:600;display:grid;place-items:center}
+.box{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin:14px 0}
+
+/* modal form */
+.modal{position:fixed;inset:0;background:rgba(20,30,28,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:641px){.modal{align-items:center}}
+.sheet{background:var(--sand);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media (min-width:641px){.sheet{border-radius:24px}}
+.sheet h2{font-size:1.5rem;color:var(--teal-d)}
+.sheet .x{float:right;border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:1.2rem}
+.f{margin:12px 0}
+.f label{display:block;font-weight:800;font-size:.9rem;margin-bottom:4px}
+.f input,.f textarea,.f select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff;outline:none}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--teal)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hp{position:absolute;left:-5000px}
+.ok{text-align:center;padding:20px 6px}
+.ok .big{font-size:3rem}
+.err{color:#9b2f22;font-weight:700}
+footer{color:var(--muted);font-size:.85rem;text-align:center;padding:20px 16px 30px}
+.loading{text-align:center;padding:60px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#fff"/><g fill="#0f6e6e"><ellipse cx="32" cy="40" rx="11" ry="9.5"/><ellipse cx="19" cy="27" rx="5" ry="6.5" transform="rotate(-18 19 27)"/><ellipse cx="45" cy="27" rx="5" ry="6.5" transform="rotate(18 45 27)"/><ellipse cx="26.5" cy="18" rx="4.6" ry="6"/><ellipse cx="37.5" cy="18" rx="4.6" ry="6"/></g><path d="M27 41c3 3 7 3 10 0" stroke="#e8604c" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <span><b>Aloha ʻĪlio</b><small>Rescue · Hawaiʻi Island</small></span>
+    </a>
+    <nav class="tabs">
+      <a href="#/" data-tab="dogs"><span class="ic">🐶</span>Dogs</a>
+      <a href="#/news" data-tab="news"><span class="ic">🎉</span>News</a>
+      <a href="#/events" data-tab="events"><span class="ic">📅</span>Events</a>
+      <a href="#/adopt" data-tab="adopt"><span class="ic">🏡</span>How to adopt</a>
+    </nav>
+  </div>
+</header>
+<div id="demo"></div>
+<main id="app" class="wrap"><div class="loading">Fetching the pups…</div></main>
+<footer id="foot"></footer>
+<div id="modal"></div>
+
+<script>
+/* =========================================================
+   SETTINGS — the only part that needs editing.
+   See README.md for how to get the SCRIPT_URL.
+   ========================================================= */
+const CONFIG = {
+  // Web app URL from the Google Apps Script (leave "" to show sample dogs)
+  SCRIPT_URL: "",
+  ORG_NAME: "Aloha ʻĪlio Rescue",
+  EMAIL: "officeteam@alohailiorescue.com",
+  PHONE: "808-960-1704",
+  WEBSITE: "https://www.alohailiorescue.com",
+  // Full adoption application (optional — shown on profiles and "How to adopt")
+  APPLICATION_URL: "https://www.alohailiorescue.com",
+  FACEBOOK: "https://www.facebook.com/alohailiorescue",
+  // Show the event banner when an event is this many days away or fewer
+  BANNER_DAYS: 30
+};
+</script>
+
+<script>
+/* ---------- sample data (used only when SCRIPT_URL is empty) ---------- */
+function dogArt(coat, accent, bg, ears, seed){
+  // friendly illustrated placeholder, clearly not a real photo
+  const e = ears==='up'
+    ? `<path d="M120 120 L150 40 L185 115 Z" fill="${coat}"/><path d="M280 120 L250 40 L215 115 Z" fill="${coat}"/><path d="M137 110 L152 62 L172 108Z" fill="${accent}" opacity=".55"/><path d="M263 110 L248 62 L228 108Z" fill="${accent}" opacity=".55"/>`
+    : `<ellipse cx="118" cy="150" rx="34" ry="64" fill="${accent}" transform="rotate(18 118 150)"/><ellipse cx="282" cy="150" rx="34" ry="64" fill="${accent}" transform="rotate(-18 282 150)"/>`;
+  const spot = seed%2 ? `<ellipse cx="165" cy="140" rx="30" ry="26" fill="${accent}" opacity=".8"/>` : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="${bg}"/><circle cx="${60+seed*37%280}" cy="70" r="40" fill="#fff" opacity=".35"/><ellipse cx="200" cy="420" rx="150" ry="110" fill="${coat}"/>${e}<ellipse cx="200" cy="185" rx="95" ry="88" fill="${coat}"/>${spot}<ellipse cx="200" cy="235" rx="52" ry="40" fill="#fff" opacity=".85"/><circle cx="165" cy="170" r="11" fill="#2a2522"/><circle cx="235" cy="170" r="11" fill="#2a2522"/><circle cx="168" cy="166" r="3.5" fill="#fff"/><circle cx="238" cy="166" r="3.5" fill="#fff"/><ellipse cx="200" cy="218" rx="17" ry="12" fill="#2a2522"/><path d="M200 230 v12 M182 246 q18 14 36 0" stroke="#2a2522" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M193 252 q7 22 14 0z" fill="#e8604c"/><text x="200" y="385" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="middle" opacity=".9">sample photo</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+const SAMPLE = (()=> {
+  const t = new Date(); const d = n => { const x=new Date(t); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+  const dogs = [
+    {id:"mochi",name:"Mochi",status:"Available",feature:"yes",sex:"Female",age:"10 months",size:"Small",breed:"Terrier mix",weight:"18 lbs",kids:"Yes",dogs:"Yes",cats:"Not sure",tagline:"Pocket-sized joy with zoomies to match",story:"Mochi came to us as a skinny stray from Puna and has blossomed into the happiest little girl. She loves squeaky toys, belly rubs and curling up on the couch after a beach walk.\n\nShe's crate trained, learning to walk on a leash, and gets along with every dog she meets.",where:"In foster, Hilo",photos:[dogArt('#e9c9a0','#c99a68','#bfe3dd','up',1),dogArt('#e9c9a0','#c99a68','#f6d7b0','up',2)],added:d(-3)},
+    {id:"nalu",name:"Nalu",status:"Available",feature:"yes",sex:"Male",age:"3 years",size:"Large",breed:"Lab / pit mix",weight:"62 lbs",kids:"Yes",dogs:"Yes",cats:"No",tagline:"Gentle giant who loves the ocean",story:"Nalu is the definition of a good boy. He knows sit, down and shake, rides calmly in the car, and would love an active family who'll take him swimming.",where:"At the rescue",photos:[dogArt('#3b3532','#6a5d55','#cfe6f5','floppy',3),dogArt('#3b3532','#6a5d55','#e3f3f1','floppy',4)],added:d(-20)},
+    {id:"haupia",name:"Haupia",status:"Available",feature:"",sex:"Female",age:"8 weeks",size:"Medium",breed:"Poi dog puppy",weight:"7 lbs",kids:"Yes",dogs:"Yes",cats:"Yes",tagline:"Sweet as her name",story:"Haupia and her littermates were found under a house in Keaʻau. She's curious, cuddly and ready for a family who can help her grow into a wonderful dog.",where:"In foster, Keaʻau",photos:[dogArt('#fbf3e6','#e9d6b8','#fde2d8','floppy',5)],added:d(-1)},
+    {id:"ikaika",name:"Ikaika",status:"Available",feature:"",urgent:"yes",sex:"Male",age:"6 years",size:"Large",breed:"Shepherd mix",weight:"70 lbs",kids:"Older kids",dogs:"Not sure",cats:"No",tagline:"Loyal, steady, and ready for a quiet home",story:"Ikaika has been waiting the longest. He's calm in the house, protective of his people and does best as an only dog. Once he trusts you, he's your shadow.",where:"At the rescue",photos:[dogArt('#8a5a2b','#2e2621','#f3e1c2','up',6)],added:d(-120)},
+    {id:"poki",name:"Poki",status:"Adoption pending",feature:"",sex:"Male",age:"1 year",size:"Small",breed:"Chihuahua mix",weight:"9 lbs",kids:"Older kids",dogs:"Yes",cats:"Yes",tagline:"Small dog, big personality",story:"Poki thinks he's a lion. He loves sunbeams, blankets and being carried around like royalty.",where:"In foster, Hilo",photos:[dogArt('#d9a35f','#fff1dc','#e5def5','up',7)],added:d(-14)},
+    {id:"ulu",name:"ʻUlu",status:"Available",feature:"yes",sex:"Female",age:"4 years",size:"Medium",breed:"Hound mix",weight:"38 lbs",kids:"Yes",dogs:"Yes",cats:"Not sure",tagline:"Nose to the ground, heart on her sleeve",story:"ʻUlu is a happy hound who loves sniffing walks and naps in equal measure. She's house trained and great with visitors.",where:"In foster, Pāhoa",photos:[dogArt('#b5733c','#fff4e4','#d9efe0','floppy',8)],added:d(-40)},
+    {id:"kai",name:"Kai",status:"Available",feature:"",sex:"Male",age:"5 months",size:"Medium",breed:"Poi dog puppy",weight:"21 lbs",kids:"Yes",dogs:"Yes",cats:"Yes",tagline:"Goofy, wiggly, all ears",story:"Kai is a playful puppy who's learning his manners fast. He's great with the other foster dogs and the foster family's cat.",where:"In foster, Kurtistown",photos:[dogArt('#f1e8da','#7a5a3f','#fde9c4','floppy',9)],added:d(-6)},
+    {id:"malia",name:"Malia",status:"Available",feature:"",sex:"Female",age:"9 years",size:"Small",breed:"Dachshund mix",weight:"16 lbs",kids:"Yes",dogs:"Yes",cats:"Yes",tagline:"Golden girl seeking a lap",story:"Malia is a senior sweetheart who would love a quiet home and a soft bed. Her adoption fee is reduced for seniors adopting seniors.",where:"In foster, Hilo",photos:[dogArt('#5a3a26','#c08a5e','#f5dede','floppy',10)],added:d(-60)}
+  ];
+  const events = [
+    {title:"Saturday Adoption Day (sample)",date:d(9),start:"10:00",end:"14:00",place:"Hilo",address:"",details:"Meet many of our adoptable dogs in person. Bring the whole family!",link:""},
+    {title:"Cause for Paws Adoption Event (sample)",date:d(45),start:"10:00",end:"15:00",place:"Afook-Chinen Civic Auditorium",address:"323 Manono St, Hilo, HI 96720",details:"Dozens of dogs, local vendors, free pet food pantry and spay/neuter sign-ups.",link:""},
+  ];
+  const news = [
+    {date:d(-1),kind:"Adopted",title:"Lilikoi found a home! 🎉",text:"",photo:dogArt('#c7874a','#fff1dc','#ffe3dc','floppy',11),dog:"Lilikoi",pin:""},
+    {date:d(-2),kind:"Volunteer",title:"Dog walkers needed on weekend mornings",text:"Love dogs but can’t adopt right now? Come walk our pups in Keaʻau on Saturday and Sunday mornings. No experience needed; we’ll show you the ropes.",photo:"",link:"",pin:"yes"},
+    {date:d(-5),kind:"Adopted",title:"Pua found a home! 🎉",text:"Pua went home with the Kahale ʻohana in Hilo and already has a new best friend: their 7-year-old son.",photo:dogArt('#2f2a27','#8f7b6b','#e5def5','up',12),dog:"Pua",pin:""},
+    {date:d(-9),kind:"Wish list",title:"Our wish list this month",text:"We’re running low on puppy food, old towels and large crates. Drop-offs welcome by appointment. Mahalo!",photo:"",pin:""}
+  ];
+  return {dogs, events, news, sample:true};
+})();
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yes = v => /^(y|yes|true|x|✓|1)$/i.test(String(v||'').trim());
+const isPuppy = d => /(week|month|mo\b|puppy)/i.test(d.age||'');
+const isSenior = d => { const m=String(d.age||'').match(/(\d+)\s*y/i); return m && +m[1]>=8; };
+const todayStr = () => { const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+const parseDate = s => { const [y,m,d]=String(s).slice(0,10).split('-').map(Number); return new Date(y,m-1,d); };
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function parseTime(t){ if(!t) return null; const m=String(t).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/i); if(!m) return null; let h=+m[1], mi=+(m[2]||0); const ap=(m[3]||'').toLowerCase(); if(ap.startsWith('p')&&h<12)h+=12; if(ap.startsWith('a')&&h===12)h=0; return [h,mi]; }
+function fmtTime(t){ const p=parseTime(t); if(!p) return esc(t||''); let [h,m]=p; const ap=h>=12?'pm':'am'; h=h%12||12; return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap; }
+function daysUntil(s){ const a=parseDate(todayStr()), b=parseDate(s); return Math.round((b-a)/864e5); }
+function hashStr(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return h>>>0; }
+
+/* ---------- data ---------- */
+let DATA = null;
+const CACHE_KEY='aloha-ilio-data-v1';
+async function load(){
+  if(!CONFIG.SCRIPT_URL){ DATA = SAMPLE; return; }
+  try{
+    const r = await fetch(CONFIG.SCRIPT_URL+(CONFIG.SCRIPT_URL.includes('?')?'&':'?')+'t='+Date.now());
+    const j = await r.json();
+    if(!j.dogs) throw new Error('bad data');
+    DATA = j; try{ localStorage.setItem(CACHE_KEY, JSON.stringify(j)); }catch(e){}
+  }catch(e){
+    let c=null; try{ c=JSON.parse(localStorage.getItem(CACHE_KEY)); }catch(_){}
+    DATA = c ? Object.assign(c,{offline:true}) : {dogs:[],events:[],failed:true};
+  }
+}
+const visibleDogs = () => (DATA.dogs||[]).filter(d => !/adopted|hidden|hold/i.test(d.status||'') && d.name);
+const newsItems = () => (DATA.news||[]).filter(n=>n.title).sort((a,b)=>(yes(b.pin)-yes(a.pin)) || String(b.date||'').localeCompare(String(a.date||'')));
+const KIND_ICON = k => /adopt/i.test(k)?'🎉':/volunt/i.test(k)?'🙋':/wish|donat|need/i.test(k)?'🎁':'📣';
+const kindClass = k => /adopt/i.test(k)?'adopted':/volunt/i.test(k)?'volunteer':/wish|donat|need/i.test(k)?'wish':'';
+function niceDate(s){ if(!s) return ''; const n=-daysUntil(s); if(n===0) return 'Today'; if(n===1) return 'Yesterday'; if(n<7&&n>0) return n+' days ago'; const dt=parseDate(s); return `${MON[dt.getMonth()]} ${dt.getDate()}${dt.getFullYear()!==new Date().getFullYear()?', '+dt.getFullYear():''}`; }
+function newsTeaser(){
+  const n = (DATA.news||[]).filter(x=>x.title).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+  if(!n || -daysUntil(n.date||todayStr())>21) return '';
+  return `<a class="newsteaser" href="#/news">${n.photo?`<img src="${esc(n.photo)}" alt="">`:`<span class="em">${KIND_ICON(n.kind)}</span>`}<div><small>${KIND_ICON(n.kind)} Latest news · ${niceDate(n.date)}</small><b>${esc(n.title)}</b></div><span class="go">›</span></a>`;
+}
+function viewNews(){
+  const items = newsItems().slice(0,40);
+  $('#app').innerHTML = `<div class="sechead"><h2>News & happy tails</h2></div>
+  <div class="news">${items.map(n=>{
+    const text = n.text || (/adopt/i.test(n.kind) && n.dog ? `Another happy tail! Mahalo to everyone who helped ${n.dog} find a forever home. 💛` : '');
+    return `<article class="post ${yes(n.pin)?'pin':''}">${n.photo?`<img loading="lazy" src="${esc(n.photo)}" alt="${esc(n.dog||n.title)}">`:''}
+    <div class="tx"><span class="kind ${kindClass(n.kind)}">${KIND_ICON(n.kind)} ${esc(n.kind||'News')}</span>${yes(n.pin)?' <span class="kind wish">📌 Pinned</span>':''}
+    <h3>${esc(n.title)}</h3>${text?`<p>${esc(text)}</p>`:''}<div class="when">${niceDate(n.date)}</div>
+    ${n.link?`<div class="actions"><a class="btn sec" href="${esc(n.link)}" target="_blank" rel="noopener">${/volunt/i.test(n.kind)?'Sign up / learn more':'Learn more'}</a></div>`:''}</div></article>`;}).join('') ||
+    '<div class="box" style="text-align:center"><div style="font-size:2.5rem">📰</div><p><b>No news yet.</b> Check back soon!</p></div>'}</div>`;
+}
+const upcomingEvents = () => (DATA.events||[]).filter(e=>e.date && daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+
+/* Dog of the Day: same dog for everyone all day, changes at midnight.
+   Dogs marked "Feature" = yes get the spotlight first; otherwise every available dog takes turns. */
+function dogOfTheDay(){
+  const avail = visibleDogs().filter(d=>!/pending/i.test(d.status||''));
+  if(!avail.length) return null;
+  const feat = avail.filter(d=>yes(d.feature));
+  const pool = (feat.length?feat:avail).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  const t = parseDate(todayStr()); const dayNum = Math.floor((t - new Date(2026,0,1))/864e5);
+  return pool[(dayNum + (hashStr(todayStr())%7)) % pool.length];
+}
+
+/* ---------- views ---------- */
+let filters = new Set(), query='';
+/* ---------- favorites: saved on this phone only, no account needed ---------- */
+const FAV_KEY='aloha-ilio-favs-v1';
+let FAVS = new Set(); try{ FAVS = new Set(JSON.parse(localStorage.getItem(FAV_KEY)||'[]')); }catch(e){}
+let FAV_NAMES = {}; try{ FAV_NAMES = JSON.parse(localStorage.getItem(FAV_KEY+'-names')||'{}'); }catch(e){}
+const saveFavs = () => { try{ localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); localStorage.setItem(FAV_KEY+'-names', JSON.stringify(FAV_NAMES)); }catch(e){} };
+const isFav = id => FAVS.has(String(id));
+function toggleFav(id, btn){
+  id=String(id);
+  if(FAVS.has(id)){ FAVS.delete(id); delete FAV_NAMES[id]; }
+  else { FAVS.add(id); const d=(DATA.dogs||[]).find(x=>String(x.id)===id); if(d) FAV_NAMES[id]=d.name; }
+  saveFavs();
+  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{ b.classList.toggle('on',isFav(id)); b.textContent=isFav(id)?'♥':'♡'; b.setAttribute('aria-pressed',isFav(id)); b.classList.remove('pop'); void b.offsetWidth; if(isFav(id)) b.classList.add('pop'); });
+  const c=document.querySelector('.chip.fav'); if(c) c.textContent=`♥ My favorites${FAVS.size?' ('+FAVS.size+')':''}`;
+}
+function heartBtn(d){ const on=isFav(d.id); return `<button class="heart ${on?'on':''}" data-fav="${esc(d.id)}" aria-pressed="${on}" aria-label="Save ${esc(d.name)} to favorites">${on?'♥':'♡'}</button>`; }
+const joinNames = a => a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a[a.length-1];
+/* favorites that have been adopted since last visit: tell them once, then clear */
+let favNotes = [];
+function checkFavs(){
+  if(!DATA || DATA.failed || DATA.offline) return;
+  const live = new Set(visibleDogs().map(d=>String(d.id)));
+  const gone = [...FAVS].filter(id=>!live.has(id));
+  if(!gone.length) return;
+  const adoptedNews = new Set((DATA.news||[]).filter(n=>/adopt/i.test(n.kind)).map(n=>String(n.dog||'').trim().toLowerCase()));
+  const nameOf = id => FAV_NAMES[id] || ((DATA.dogs||[]).find(d=>String(d.id)===id)||{}).name || '';
+  const adopted = [], other = [];
+  gone.forEach(id=>{ const n=nameOf(id); const st=((DATA.dogs||[]).find(d=>String(d.id)===id)||{}).status||'';
+    (n && (adoptedNews.has(n.toLowerCase()) || /adopted/i.test(st)) ? adopted : other).push(n); });
+  gone.forEach(id=>{ FAVS.delete(id); delete FAV_NAMES[id]; }); saveFavs();
+  if(adopted.length) favNotes.push(`💛 Good news: your favorite${adopted.length>1?'s':''} ${esc(joinNames(adopted))} found ${adopted.length>1?'homes':'a home'}!`);
+  const named = other.filter(Boolean), unnamed = other.length - named.length;
+  if(named.length) favNotes.push(`💛 ${esc(joinNames(named))} ${named.length>1?'are':'is'} no longer listed. ${named.length>1?'They':'They'} may have found a home!`);
+  else if(unnamed) favNotes.push(`💛 ${unnamed===1?'One of your favorite dogs is':unnamed+' of your favorite dogs are'} no longer listed. They may have found a home!`);
+}
+const FILTERS = [
+  ['favs','♥ My favorites',d=>isFav(d.id)],
+  ['puppy','Puppies',isPuppy],['senior','Seniors',isSenior],
+  ['small','Small',d=>/small/i.test(d.size)],['medium','Medium',d=>/medium/i.test(d.size)],['large','Large',d=>/large|x-?large/i.test(d.size)],
+  ['kids','Good with kids',d=>/^(y|yes|older)/i.test(d.kids||'')],['dogs','Good with dogs',d=>yes(d.dogs)],['cats','Good with cats',d=>yes(d.cats)],
+  ['female','Girls',d=>/^f/i.test(d.sex)],['male','Boys',d=>/^m/i.test(d.sex)]
+];
+function card(d){
+  const isNew = d.added && daysUntil(d.added) > -8;
+  const badge = /pending/i.test(d.status)?'<span class="badge pend">Adoption pending</span>':yes(d.urgent)?'<span class="badge urg">Waiting longest</span>':isNew?'<span class="badge new">New</span>':'';
+  return `<a class="card" href="#/dog/${encodeURIComponent(d.id)}">
+    <div class="ph"><img loading="lazy" src="${esc((d.photos||[])[0]||'')}" alt="${esc(d.name)}">${badge}${heartBtn(d)}</div>
+    <div class="tx"><h3>${esc(d.name)}</h3><div class="meta">${[d.sex,d.age,d.size].filter(Boolean).map(esc).join(' · ')}</div><div class="line">${esc(d.tagline||'')}</div></div></a>`;
+}
+function eventBanner(){
+  const e = upcomingEvents()[0]; if(!e) return '';
+  const n = daysUntil(e.date); if(n > CONFIG.BANNER_DAYS) return '';
+  const dt=parseDate(e.date);
+  const when = n===0?'Today!':n===1?'Tomorrow!':`${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}`;
+  return `<a class="evbanner" href="#/events"><div class="d"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b></div><div><div class="t">Adoption event · ${when}</div><div class="s">${esc(e.title)}${e.place?' · '+esc(e.place):''}</div></div><span class="go">›</span></a>`;
+}
+function viewHome(){
+  const all = visibleDogs();
+  const dotd = dogOfTheDay();
+  let list = all.slice().sort((a,b)=>(/pending/i.test(a.status)-/pending/i.test(b.status)) || String(b.added||'').localeCompare(String(a.added||'')));
+  for(const f of filters){ const fn=FILTERS.find(x=>x[0]===f)[2]; list=list.filter(fn); }
+  if(query){ const q=query.toLowerCase(); list=list.filter(d=>[d.name,d.breed,d.tagline,d.story].join(' ').toLowerCase().includes(q)); }
+  $('#app').innerHTML = `
+    ${favNotes.map((t,i)=>`<div class="note"><div>${t} Mahalo for caring about our dogs.</div><button data-dismiss="${i}" aria-label="Dismiss">✕</button></div>`).join('')}
+    ${eventBanner()}
+    ${dotd?`<a class="dotd" href="#/dog/${encodeURIComponent(dotd.id)}">
+      <div class="ph"><img src="${esc((dotd.photos||[])[0]||'')}" alt="${esc(dotd.name)}"><span class="ribbon">⭐ Dog of the Day</span></div>
+      <div class="tx"><h2>Meet ${esc(dotd.name)}!</h2><div class="tag">${esc(dotd.tagline||'')}</div>
+      <p>${[dotd.sex,dotd.age,dotd.size,dotd.breed].filter(Boolean).map(esc).join(' · ')}</p>
+      <p>${esc(String(dotd.story||'').split(/\n|(?<=\.)\s/)[0])}</p>
+      <div><span class="btn pri">Meet ${esc(dotd.name)} ›</span></div></div></a>`:''}
+    ${newsTeaser()}
+    <div class="sechead"><h2>Dogs looking for homes</h2><span>${all.length} dog${all.length===1?'':'s'}</span></div>
+    <input class="search" id="q" type="search" placeholder="Search by name or breed" value="${esc(query)}">
+    <div class="chips">${FILTERS.map(([k,l])=>`<button class="chip ${k==='favs'?'fav':''} ${filters.has(k)?'on':''}" data-f="${k}">${k==='favs'&&FAVS.size?l+' ('+FAVS.size+')':l}</button>`).join('')}</div>
+    ${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn pri" id="askfavs">💌 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
+    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${DATA.failed?'Couldn’t load the dogs right now. Please check your connection and try again.':filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
+  const af=$('#askfavs'); if(af) af.onclick=()=>openForm(list.length===1?list[0]:{id:'',name:joinNames(list.map(d=>d.name)),many:true});
+  $('#q').oninput = e => { query=e.target.value; const pos=e.target.selectionStart; viewHome(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); };
+  document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{ favNotes=[]; viewHome(); });
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); viewHome(); });
+}
+function gw(label,v){ if(!v) return ''; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?'✓':/^no/i.test(v)?'✕':'?'; const txt = yes(v)||/^no/i.test(v)?label:`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
+function viewDog(id){
+  const d = (DATA.dogs||[]).find(x=>String(x.id)===id);
+  if(!d || /adopted|hidden/i.test(d.status||'')){
+    $('#app').innerHTML = `<a class="back" href="#/">‹ All dogs</a><div class="box" style="text-align:center"><div style="font-size:3rem">🏡</div><h2>${d?esc(d.name)+' found a home!':'This pup isn’t listed anymore'}</h2><p>${d?'Great news — they’ve been adopted.':'They may have been adopted.'} Lots of other dogs are still waiting to meet you.</p><a class="btn pri" href="#/">See available dogs</a></div>`; return;
+  }
+  const ph = (d.photos||[]).length?d.photos:[''];
+  const pending = /pending/i.test(d.status);
+  $('#app').innerHTML = `<a class="back" href="#/">‹ All dogs</a>
+  <div class="prof">
+    <div class="gal"><div class="slides" id="slides">${ph.map((p,i)=>`<img src="${esc(p)}" alt="${esc(d.name)} photo ${i+1}" ${i?'loading="lazy"':''}>`).join('')}</div>
+      ${ph.length>1?`<div class="dots">${ph.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>
+    <div>
+      <h1>${esc(d.name)}</h1><div class="tag">${esc(d.tagline||'')}</div>
+      ${pending?`<div class="pendnote">🐾 ${esc(d.name)} has an adoption pending. You can still send an inquiry in case it falls through.</div>`:''}
+      <div class="facts">
+        ${[['Age',d.age],['Sex',d.sex],['Size',d.size],['Weight',d.weight],['Breed',d.breed],['Where',d.where]].filter(x=>x[1]).map(([k,v])=>`<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}
+      </div>
+      <div class="gw">${gw('Good with kids',d.kids)}${gw('Good with dogs',d.dogs)}${gw('Good with cats',d.cats)}</div>
+      <div class="story">${esc(d.story||'')}</div>
+      ${d.fee?`<p><b>Adoption fee:</b> ${esc(d.fee)}</p>`:''}
+      <div class="actions stickm">
+        <button class="btn pri" id="ask">💌 I’m interested</button>
+        <button class="btn sec ico ${isFav(d.id)?'saved':''}" id="pfav" aria-label="Save to favorites"><span class="i">${isFav(d.id)?'♥':'♡'}</span><span class="l">${isFav(d.id)?' Saved':' Save'}</span></button>
+        <button class="btn sec ico" id="share" aria-label="Share"><span class="i">⤴</span><span class="l"> Share</span></button>
+      </div>
+    </div>
+  </div>`;
+  const s=$('#slides'); if(s&&ph.length>1) s.onscroll=()=>{ const i=Math.round(s.scrollLeft/s.clientWidth); document.querySelectorAll('.dots i').forEach((x,j)=>x.classList.toggle('on',i===j)); };
+  $('#ask').onclick=()=>openForm(d);
+  $('#pfav').onclick=()=>{ toggleFav(d.id); const on=isFav(d.id), b=$('#pfav'); b.classList.toggle('saved',on); b.querySelector('.i').textContent=on?'♥':'♡'; b.querySelector('.l').textContent=on?' Saved':' Save'; b.classList.remove('pop'); void b.offsetWidth; if(on) b.classList.add('pop'); };
+  $('#share').onclick=async()=>{ const url=location.href; const data={title:`Meet ${d.name} from ${CONFIG.ORG_NAME}`,text:`${d.name} is looking for a home! ${d.tagline||''}`,url};
+    if(navigator.share){ try{ await navigator.share(data);}catch(e){} } else { try{ await navigator.clipboard.writeText(url); $('#share').querySelector('.l').textContent=' Copied!'; }catch(e){ prompt('Copy this link:',url);} } };
+}
+function ics(e){
+  const st=parseTime(e.start)||[10,0], en=parseTime(e.end)||[st[0]+2,st[1]];
+  const [y,m,dd]=e.date.split('-').map(Number);
+  const utc=(h,mi)=>{ const x=new Date(Date.UTC(y,m-1,dd,h+10,mi)); return x.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z'; }; // Hawaiʻi = UTC-10, no daylight saving
+  const t = s=>String(s||'').replace(/[,;\\]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const body=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aloha Ilio Rescue//Adopt//EN','BEGIN:VEVENT',`UID:${e.date}-${hashStr(e.title)}@alohailio`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').slice(0,15)}Z`,`DTSTART:${utc(...st)}`,`DTEND:${utc(...en)}`,`SUMMARY:${t(e.title)}`,`LOCATION:${t([e.place,e.address].filter(Boolean).join(', '))}`,`DESCRIPTION:${t(e.details)}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([body],{type:'text/calendar'})); a.download=e.title.replace(/[^\w ]+/g,'').trim().replace(/ +/g,'-')+'.ics'; a.click();
+}
+function viewEvents(){
+  const ev = upcomingEvents();
+  $('#app').innerHTML = `<div class="sechead"><h2>Upcoming adoption events</h2></div>
+  <div class="evlist">${ev.map((e,i)=>{ const dt=parseDate(e.date); const n=daysUntil(e.date);
+    const map = e.address||e.place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.place,e.address].filter(Boolean).join(', '))}`:'';
+    return `<div class="ev"><div class="d"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b><span>${DOW[dt.getDay()]}</span></div>
+    <div><h3>${esc(e.title)}</h3><div class="when">${n===0?'Today · ':n===1?'Tomorrow · ':''}${e.start?fmtTime(e.start)+(e.end?' – '+fmtTime(e.end):''):''}</div>
+    <div class="where">📍 ${esc([e.place,e.address&&e.address!==e.place?e.address:''].filter(Boolean).join(' · '))}</div>
+    ${e.details?`<p>${esc(e.details)}</p>`:''}
+    <div class="actions">${map?`<a class="btn sec" href="${map}" target="_blank" rel="noopener">Map</a>`:''}<button class="btn ghost" data-ics="${i}">Add to calendar</button>${e.link?`<a class="btn ghost" href="${esc(e.link)}" target="_blank" rel="noopener">More info</a>`:''}</div></div></div>`;}).join('') ||
+    `<div class="box" style="text-align:center"><div style="font-size:2.5rem">📅</div><p><b>No events are scheduled right now.</b><br>Check back soon, or follow us on <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> for announcements. You can also meet dogs by appointment.</p></div>`}</div>`;
+  document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>ics(ev[+b.dataset.ics]));
+}
+function viewAdopt(){
+  $('#app').innerHTML = `<div class="sechead"><h2>How to adopt</h2></div>
+  <ol class="steps">
+    <li><b>Find a dog you love.</b> Browse the dogs here and tap “I’m interested” on any profile.</li>
+    <li><b>We’ll get in touch.</b> Our team will reach out to answer questions and learn about your home.</li>
+    <li><b>Meet your match.</b> Visit at an adoption event or by appointment, and introduce your family and other pets.</li>
+    <li><b>Welcome home!</b> Finish the application and adoption, then start your new life together.</li>
+  </ol>
+  ${CONFIG.APPLICATION_URL?`<div class="box"><b>Ready now?</b> You can fill out the full adoption application on our website.<div class="actions"><a class="btn pri" href="${esc(CONFIG.APPLICATION_URL)}" target="_blank" rel="noopener">Adoption application</a></div></div>`:''}
+  <div class="box"><b>Questions?</b><p style="margin:6px 0 0">Email <a href="mailto:${esc(CONFIG.EMAIL)}">${esc(CONFIG.EMAIL)}</a>${CONFIG.PHONE?` or call <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a>`:''}.<br>Dogs can be shipped off-island too.</p></div>`;
+}
+
+/* ---------- inquiry form ---------- */
+function openForm(d){
+  const m=$('#modal');
+  m.innerHTML=`<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Adoption inquiry">
+    <button class="x" id="mx" aria-label="Close">✕</button>
+    <h2>Interested in ${esc(d.name)}?</h2><p style="margin:4px 0 0;color:var(--muted)">Send a quick note and the ${esc(CONFIG.ORG_NAME)} team will contact you.</p>
+    <form id="inq">
+      <input class="hp" name="website" tabindex="-1" autocomplete="off">
+      <div class="f"><label for="nm">Your name</label><input id="nm" name="name" required autocomplete="name"></div>
+      <div class="row2"><div class="f"><label for="em">Email</label><input id="em" name="email" type="email" required autocomplete="email"></div>
+      <div class="f"><label for="pn">Phone</label><input id="pn" name="phone" type="tel" autocomplete="tel"></div></div>
+      <div class="row2"><div class="f"><label for="tw">Where do you live?</label><input id="tw" name="town" placeholder="e.g. Hilo, Kona, Oʻahu"></div>
+      <div class="f"><label for="hm">Home</label><select id="hm" name="home"><option value="">Choose…</option><option>House, own</option><option>House, rent</option><option>Apartment / condo</option><option>Other</option></select></div></div>
+      <div class="f"><label for="pt">Other pets at home?</label><input id="pt" name="pets" placeholder="e.g. 1 dog, 2 cats"></div>
+      <div class="f"><label for="ms">Tell us about you and why ${d.many?'these dogs':esc(d.name)}</label><textarea id="ms" name="message" rows="4"></textarea></div>
+      <p class="err" id="ferr" hidden></p>
+      <button class="btn pri" style="width:100%" id="fsub">Send inquiry</button>
+    </form></div></div>`;
+  const close=()=>{ m.innerHTML=''; };
+  $('#mx').onclick=close; $('#mbg').onclick=e=>{ if(e.target.id==='mbg') close(); };
+  $('#inq').onsubmit=async e=>{
+    e.preventDefault();
+    const fd=Object.fromEntries(new FormData(e.target).entries());
+    if(fd.website) return close(); // bot
+    const payload={...fd, dogId:d.id, dogName:d.name, page:location.href, sentAt:new Date().toISOString()};
+    $('#fsub').disabled=true; $('#fsub').textContent='Sending…';
+    let ok=false;
+    if(CONFIG.SCRIPT_URL){
+      try{ const r=await fetch(CONFIG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}); const j=await r.json(); ok=!!j.ok; }catch(err){ ok=false; }
+    } else { await new Promise(r=>setTimeout(r,600)); ok='demo'; }
+    if(ok){
+      $('.sheet').innerHTML=`<div class="ok"><div class="big">🐾</div><h2>Mahalo, ${esc(fd.name.split(' ')[0])}!</h2><p>Your inquiry about ${esc(d.name)} is on its way. Our team will be in touch soon.</p>${ok==='demo'?'<p style="color:#6b4e00;font-size:.85rem">(Preview mode: nothing was actually sent.)</p>':''}<button class="btn pri" id="mdone">Done</button></div>`;
+      $('#mdone').onclick=close;
+    } else {
+      const body=encodeURIComponent(`Inquiry about ${d.name}\n\nName: ${fd.name}\nEmail: ${fd.email}\nPhone: ${fd.phone}\nLives in: ${fd.town}\nHome: ${fd.home}\nOther pets: ${fd.pets}\n\n${fd.message}`);
+      $('#ferr').hidden=false; $('#ferr').innerHTML=`Sorry, that didn’t go through. <a href="mailto:${esc(CONFIG.EMAIL)}?subject=${encodeURIComponent('Adoption inquiry: '+d.name)}&body=${body}">Send it by email instead</a>.`;
+      $('#fsub').disabled=false; $('#fsub').textContent='Try again';
+    }
+  };
+}
+
+/* ---------- router ---------- */
+function route(){
+  const h=location.hash.replace(/^#/,'')||'/';
+  const tab = h.startsWith('/news')?'news':h.startsWith('/events')?'events':h.startsWith('/adopt')?'adopt':'dogs';
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+  $('#modal').innerHTML='';
+  if(h.startsWith('/dog/')) viewDog(decodeURIComponent(h.slice(5)));
+  else if(tab==='news') viewNews();
+  else if(tab==='events') viewEvents();
+  else if(tab==='adopt') viewAdopt();
+  else viewHome();
+  if(!h.startsWith('/') || h!==route.last) window.scrollTo(0,0);
+  route.last=h;
+}
+document.addEventListener('click', e=>{
+  const h = e.target.closest('.heart'); if(!h) return;
+  e.preventDefault(); e.stopPropagation(); toggleFav(h.dataset.fav);
+  if(filters.has('favs') && (location.hash||'#/')==='#/') viewHome();
+}, true);
+(async()=>{
+  await load();
+  checkFavs();
+  $('#demo').innerHTML = DATA.sample ? '<div class="demo">Preview with sample dogs. Real dogs appear once the Google Sheet is connected.</div>'
+    : DATA.offline ? '<div class="demo">You’re offline. Showing the dogs from your last visit.</div>' : '';
+  $('#foot').innerHTML = `${esc(CONFIG.ORG_NAME)} · Keaʻau, Hawaiʻi · <a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a>`;
+  addEventListener('hashchange',route); route();
+  if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
