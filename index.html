@@ -239,7 +239,7 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:20px 16px 3
    ========================================================= */
 const CONFIG = {
   // Web app URL from the Google Apps Script (leave "" to show sample dogs)
-  SCRIPT_URL: "",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbySBr33UPnoy-7VDKZb3mqH4psjYYFgnig3duWLYoFYyAJ7jQSJZ4-ut1cCaKKPLMI_YQ/exec",
   ORG_NAME: "Aloha ʻĪlio Rescue",
   EMAIL: "officeteam@alohailiorescue.com",
   PHONE: "808-960-1704",
@@ -247,6 +247,8 @@ const CONFIG = {
   // Full adoption application (optional — shown on profiles and "How to adopt")
   APPLICATION_URL: "https://www.alohailiorescue.com",
   FACEBOOK: "https://www.facebook.com/alohailiorescue",
+  // The rescue's own ShelterLuv adoption page (shown if the dog list can't load)
+  ADOPT_PAGE_URL: "https://www.shelterluv.com/matchme/adopt/AIR/Dog",
   // Show the event banner when an event is this many days away or fewer
   BANNER_DAYS: 30
 };
@@ -373,7 +375,7 @@ const joinNames = a => a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a[a.
 /* favorites that have been adopted since last visit: tell them once, then clear */
 let favNotes = [];
 function checkFavs(){
-  if(!DATA || DATA.failed || DATA.offline) return;
+  if(!DATA || DATA.failed || DATA.offline || DATA.connected===false || !(DATA.dogs||[]).length) return;
   const live = new Set(visibleDogs().map(d=>String(d.id)));
   const gone = [...FAVS].filter(id=>!live.has(id));
   if(!gone.length) return;
@@ -400,7 +402,7 @@ function card(d){
   const badge = /pending/i.test(d.status)?'<span class="badge pend">Adoption pending</span>':yes(d.urgent)?'<span class="badge urg">Waiting longest</span>':isNew?'<span class="badge new">New</span>':'';
   return `<a class="card" href="#/dog/${encodeURIComponent(d.id)}">
     <div class="ph"><img loading="lazy" src="${esc((d.photos||[])[0]||'')}" alt="${esc(d.name)}">${badge}${heartBtn(d)}</div>
-    <div class="tx"><h3>${esc(d.name)}</h3><div class="meta">${[d.sex,d.age,d.size].filter(Boolean).map(esc).join(' · ')}</div><div class="line">${esc(d.tagline||'')}</div></div></a>`;
+    <div class="tx"><h3>${esc(d.name)}</h3><div class="meta">${[d.sex,d.age,d.size].filter(Boolean).map(esc).join(' · ')}</div><div class="line">${esc(d.tagline||d.breed||'')}</div></div></a>`;
 }
 function eventBanner(){
   const e = upcomingEvents()[0]; if(!e) return '';
@@ -422,14 +424,14 @@ function viewHome(){
       <div class="ph"><img src="${esc((dotd.photos||[])[0]||'')}" alt="${esc(dotd.name)}"><span class="ribbon">⭐ Dog of the Day</span></div>
       <div class="tx"><h2>Meet ${esc(dotd.name)}!</h2><div class="tag">${esc(dotd.tagline||'')}</div>
       <p>${[dotd.sex,dotd.age,dotd.size,dotd.breed].filter(Boolean).map(esc).join(' · ')}</p>
-      <p>${esc(String(dotd.story||'').split(/\n|(?<=\.)\s/)[0])}</p>
+      <p>${esc(String(dotd.story||'').split(/\n|(?<=[.!?])\s/)[0].slice(0,220))}</p>
       <div><span class="btn pri">Meet ${esc(dotd.name)} ›</span></div></div></a>`:''}
     ${newsTeaser()}
     <div class="sechead"><h2>Dogs looking for homes</h2><span>${all.length} dog${all.length===1?'':'s'}</span></div>
     <input class="search" id="q" type="search" placeholder="Search by name or breed" value="${esc(query)}">
     <div class="chips">${FILTERS.map(([k,l])=>`<button class="chip ${k==='favs'?'fav':''} ${filters.has(k)?'on':''}" data-f="${k}">${k==='favs'&&FAVS.size?l+' ('+FAVS.size+')':l}</button>`).join('')}</div>
     ${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn pri" id="askfavs">💌 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
-    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${DATA.failed?'Couldn’t load the dogs right now. Please check your connection and try again.':filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
+    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${(DATA.failed||(!DATA.sample&&!all.length))?`${DATA.failed?'Couldn’t load the dogs right now.':'Our dog list is updating.'} You can see all our adoptable dogs on our adoption page.<div class="actions" style="justify-content:center"><a class="btn pri" href="${esc(CONFIG.ADOPT_PAGE_URL)}" target="_blank" rel="noopener">See adoptable dogs</a></div>`:filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
   const af=$('#askfavs'); if(af) af.onclick=()=>openForm(list.length===1?list[0]:{id:'',name:joinNames(list.map(d=>d.name)),many:true});
   $('#q').oninput = e => { query=e.target.value; const pos=e.target.selectionStart; viewHome(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); };
   document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{ favNotes=[]; viewHome(); });
