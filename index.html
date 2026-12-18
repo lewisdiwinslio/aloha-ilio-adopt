@@ -576,7 +576,7 @@ let FAVS = new Set(); try{ FAVS = new Set(JSON.parse(localStorage.getItem(FAV_KE
 let FAV_NAMES = {}; try{ FAV_NAMES = JSON.parse(localStorage.getItem(FAV_KEY+'-names')||'{}'); }catch(e){}
 const saveFavs = () => { try{ localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); localStorage.setItem(FAV_KEY+'-names', JSON.stringify(FAV_NAMES)); }catch(e){} };
 const isFav = id => FAVS.has(String(id));
-const NCFG={app:'al',api:'https://ohana-reminders.lewisdiwinslio.workers.dev',favs:()=>[...FAVS],prefs:[
+const NCFG={app:'al',api:'https://aloha-ilio-notify.lewisdiwinslio.workers.dev',favs:()=>[...FAVS],prefs:[
   {id:'newdogs',label:'New dogs',hint:'When a new dog is listed and looking for a home'},
   {id:'events',label:'Adoption events',hint:'A reminder the morning before each event'},
   {id:'favs',label:'Your favorites',hint:'If a dog you saved gets an adoption pending or finds a home'}]};

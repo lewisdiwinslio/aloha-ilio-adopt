@@ -10,12 +10,15 @@
   function save(app,s){try{localStorage.setItem('pushopt-'+app,JSON.stringify(s))}catch(e){}}
   async function subscription(api,make){
     const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
-    if(!sub&&make){const {key}=await (await fetch(api+'/vapid')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ub64(key)})}
+    if(make){const {key}=await (await fetch(api+'/vapid')).json(),want=ub64(key);
+      const have=sub&&sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;
+      if(sub&&!(have&&have.length===want.length&&have.every((b,i)=>b===want[i]))){await sub.unsubscribe();sub=null} // made for another service: start fresh
+      if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want})}
     return sub;
   }
   const PushOpt={
     render(el,cfg){
-      const st=state(cfg.app),on=!!st.on&&('Notification' in window)&&Notification.permission==='granted';
+      const st=state(cfg.app),on=!!st.on&&st.api===cfg.api&&('Notification' in window)&&Notification.permission==='granted';
       const prefs=st.prefs||Object.fromEntries(cfg.prefs.map(p=>[p.id,true]));
       let h='<div class="pushopt">';
       if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
@@ -38,7 +41,7 @@
             const sub=await subscription(cfg.api,true),p=chosen();
             const r=await post(cfg.api,`/${cfg.app}/subscribe`,{sub:sub.toJSON(),prefs:p,favs:cfg.favs?cfg.favs():[]});
             if(r.error)throw new Error(r.error);
-            save(cfg.app,{on:true,prefs:p});PushOpt.render(el,cfg);
+            save(cfg.app,{on:true,prefs:p,api:cfg.api});PushOpt.render(el,cfg);
             if(act==='on')post(cfg.api,`/${cfg.app}/test`,{endpoint:sub.endpoint}).catch(()=>{});else el.querySelector('.po-msg').textContent='Saved.';
           }
           if(act==='test'){const sub=await subscription(cfg.api,false);if(sub){const r=await post(cfg.api,`/${cfg.app}/test`,{endpoint:sub.endpoint});msg(r.sent?'Test sent.':'The test didn\u2019t reach this phone. Try turning notifications off and on again.')}}
@@ -47,7 +50,7 @@
       };
     },
     // keep the service's copy of favorites in step (Aloha ʻĪlio)
-    async syncFavs(cfg){try{if(!state(cfg.app).on)return;const sub=await subscription(cfg.api,false);if(sub)await post(cfg.api,`/${cfg.app}/favs`,{endpoint:sub.endpoint,favs:cfg.favs()})}catch(e){}}
+    async syncFavs(cfg){try{const st=state(cfg.app);if(!st.on||st.api!==cfg.api)return;const sub=await subscription(cfg.api,false);if(sub)await post(cfg.api,`/${cfg.app}/favs`,{endpoint:sub.endpoint,favs:cfg.favs()})}catch(e){}}
   };
   window.PushOpt=PushOpt;
 })();
