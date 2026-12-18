@@ -231,6 +231,12 @@ footer a{color:var(--muted)}
   .kc{height:4.9in;margin:0 0 .2in;box-shadow:none}
   @page{size:letter;margin:.4in}
 }
+.icn{width:1.15em;height:1.15em;fill:currentColor;vertical-align:-.2em;flex:none}
+.btn .icn{width:1.25em;height:1.25em}
+nav.tabs .ic .icn{width:24px;height:24px;vertical-align:0}
+.actions.stickm .btn.pri{white-space:nowrap;gap:6px;padding-left:14px;padding-right:14px}
+.big .icn{width:56px;height:56px;color:var(--teal)}
+.ribbon .icn,.kind .icn{width:1.1em;height:1.1em}
 .steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
 .steps li{counter-increment:s;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px 14px 60px;position:relative;margin-bottom:12px}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;font-family:var(--head);font-weight:600;display:grid;place-items:center}
@@ -264,10 +270,10 @@ footer{color:var(--muted);font-size:.85rem;text-align:center;padding:20px 16px 3
       <span><b>Aloha ʻĪlio</b><small>Rescue · Hawaiʻi Island</small></span>
     </a>
     <nav class="tabs">
-      <a href="#/" data-tab="dogs"><span class="ic">🐶</span>Dogs</a>
-      <a href="#/news" data-tab="news"><span class="ic">🎉</span>News</a>
-      <a href="#/events" data-tab="events"><span class="ic">📅</span>Events</a>
-      <a href="#/adopt" data-tab="adopt"><span class="ic">🏡</span>How to adopt</a>
+      <a href="#/" data-tab="dogs"><span class="ic" data-icon="pets"></span>Dogs</a>
+      <a href="#/news" data-tab="news"><span class="ic" data-icon="news"></span>News</a>
+      <a href="#/events" data-tab="events"><span class="ic" data-icon="event"></span>Events</a>
+      <a href="#/adopt" data-tab="adopt"><span class="ic" data-icon="home"></span>How to adopt</a>
     </nav>
   </div>
 </header>
@@ -304,6 +310,8 @@ const CONFIG = {
 </script>
 
 <script>
+const ICON_PATHS={"pets": "M164.96-487.63q-38.45 0-64.81-26.59-26.37-26.59-26.37-64.96 0-38.36 26.49-64.84 26.49-26.48 64.86-26.48 38.57 0 64.92 26.5 26.36 26.5 26.36 64.93 0 38.44-26.45 64.94-26.46 26.5-65 26.5Zm123.3-198.87q-26.37-26.49-26.37-64.84 0-38.36 26.48-64.83 26.49-26.48 64.84-26.48 38.36 0 64.83 26.45 26.48 26.46 26.48 65 0 38.45-26.59 64.81-26.59 26.37-64.95 26.37-38.35 0-64.72-26.48Zm253.7-.01q-26.48-26.49-26.48-64.86 0-38.56 26.55-64.92t65-26.36q38.35 0 64.83 26.6 26.49 26.6 26.49 64.96 0 38.37-26.63 64.72t-64.96 26.35q-38.33 0-64.8-26.49Zm252.91 198.88q-38.57 0-64.92-26.64-26.36-26.64-26.36-65.08 0-38.43 26.45-64.79 26.46-26.36 65-26.36 38.45 0 64.81 26.59 26.37 26.59 26.37 64.96 0 38.36-26.49 64.84-26.49 26.48-64.86 26.48ZM264.33-71.17q-42.96 0-70.56-32.12t-27.6-76.17q0-42.58 26.1-75.44t55.1-63.55q21.76-22.75 41-47.25t36.72-50.97q29.32-44.42 65.73-82.69 36.42-38.27 89.16-38.27 52.74 0 89.66 38.35 36.93 38.34 66.51 83.61 17.29 26.05 35.93 50.38 18.65 24.33 40.55 46.81 29 30.72 55.1 63.58t26.1 75.44q0 44.05-27.6 76.17-27.6 32.12-70.56 32.12-54.59 0-107.83-9.12Q534.6-89.41 480-89.41t-107.84 9.12q-53.24 9.12-107.83 9.12Z", "news": "M144.07-113.3q-28.11 0-48.12-20.01-20.02-20.01-20.02-48.12v-646.79q0-5.93 5.1-8.06 5.1-2.13 9.58 2.11l53.52 53.04 54.28-55.04q5.16-5.48 12.28-5.48 7.11 0 12.59 5.48l55.05 55.04 55.28-55.04q4.87-5.48 12.08-5.48 7.2 0 12.79 5.48l54.04 54.8 55.05-54.56q5.15-5.72 12.27-5.72 7.12 0 12.59 5.72l55.05 54.56 54.28-54.8q4.88-5.48 12.08-5.48t12.79 5.48l55.04 55.04 55.05-55.04q5.16-5.48 12.27-5.48 7.12 0 12.6 5.48l54.28 55.04 53.52-53.04q4.48-4.24 9.58-2.11 5.1 2.13 5.1 8.06v646.79q0 28.11-20.02 48.12-20.01 20.01-48.12 20.01H144.07Zm0-68.13h303.3v-280h-303.3v280Zm368.56 0h303.3v-107.14h-303.3v107.14Zm0-172.64h303.3v-107.36h-303.3v107.36ZM144.07-526.93h671.86v-114.5H144.07v114.5Z", "event": "M528-248.18q-28-28.19-28-69Q500-358 528.18-386q28.19-28 69-28Q638-414 666-385.82q28 28.19 28 69Q694-276 665.82-248q-28.19 28-69 28Q556-220 528-248.18ZM182.15-74.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-615.7q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34H245v-25.85q0-14.35 9.76-24.25 9.77-9.9 24.46-9.9 14.68 0 24.77 9.9 10.08 9.9 10.08 24.25v25.85h331.86v-25.85q0-14.35 9.77-24.25 9.76-9.9 24.45-9.9t24.77 9.9q10.08 9.9 10.08 24.25v25.85h62.85q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v615.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-595.7Zm0-68.13h595.7V-570h-595.7v427.85Zm0-487.85h595.7v-127.85h-595.7V-630Zm0 0v-127.85V-630Z", "home": "M222.15-182.15h143.78V-400q0-14.42 9.83-24.24 9.82-9.83 24.24-9.83h160q14.42 0 24.24 9.83 9.83 9.82 9.83 24.24v217.85h143.78v-386.81L480-762.37 222.15-568.96v386.81Zm-68.13 0v-386.89q0-16.12 7.14-30.53 7.13-14.42 19.97-23.93l257.85-193.57q17.83-13.67 40.86-13.67t41.18 13.67L778.87-623.5q12.95 9.51 20.15 23.93 7.2 14.41 7.2 30.53v386.89q0 28.35-19.96 48.24t-48.41 19.89H562.63q-14.42 0-24.24-9.82-9.82-9.82-9.82-24.25v-220.48h-97.14v220.48q0 14.43-9.82 24.25t-24.24 9.82H222.15q-28.35 0-48.24-19.89t-19.89-48.24ZM480-472.76Z", "heart": "M454.96-139.22q-12.5-4.48-21.7-13.67l-53.24-49.48q-123.76-114.28-214.88-219.5Q74.02-527.09 74.02-643q0-92.81 62.04-155.01 62.03-62.21 153.7-62.21 50.76 0 100.52 23.79 49.76 23.78 89.48 78.82 44.72-55.04 91.48-78.82 46.76-23.79 98.52-23.79 91.96 0 154.21 62.21 62.25 62.2 62.25 155.01 0 115.91-91.48 221.13t-215 219.74l-53.24 49.24q-9.45 9.58-21.75 13.86-12.3 4.29-24.79 4.29-12.49 0-25-4.48Zm-2.39-542.82q-26.05-48.05-70.29-79.05-44.24-31-92.46-31-65 0-106.33 41.87-41.34 41.87-41.34 107.65 0 57.2 38.57 120.44 38.58 63.23 92.26 122.69 53.69 59.45 111.4 110.77 57.71 51.31 95.43 86.04 37.8-34 95.45-85.79 57.64-51.8 111.35-111.79 53.72-59.99 92.6-123.14 38.88-63.16 38.88-119.7 0-65.23-41.99-107.13-41.99-41.91-106.22-41.91-49.4 0-93.14 30.5t-71.54 79.55q-5.08 8.47-11.64 12.21-6.56 3.74-14.92 3.74t-15.12-3.74q-6.77-3.74-10.95-12.21ZM480-497.48Z", "heartf": "M454.77-139.22q-12.31-4.48-21.51-13.67l-53.24-49.48q-123.76-114.28-214.88-219.5Q74.02-527.09 74.02-643q0-92.63 62.06-154.92 62.05-62.3 153.68-62.3 50.76 0 100.52 23.79 49.76 23.78 89.48 78.82 44.72-55.04 91.48-78.82 46.76-23.79 98.52-23.79 91.87 0 154.16 62.3 62.3 62.29 62.3 154.92 0 115.91-91.48 221.13t-215 219.74l-53.24 49.24q-9.2 9.19-21.63 13.67-12.44 4.48-25.11 4.48t-24.99-4.48Z", "share": "M222.15-74.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86V-598q0-27.35 20.27-47.74 20.26-20.39 47.86-20.39h128.72q14.42 0 24.24 9.87 9.82 9.87 9.82 24.37 0 14.5-9.82 24.19-9.82 9.7-24.24 9.7H222.15v455.85h515.7V-598H607.37q-14.66 0-24.48-9.87t-9.82-24.37q0-14.5 9.82-24.19 9.82-9.7 24.48-9.7h130.48q27.7 0 48.03 20.39 20.34 20.39 20.34 47.74v455.85q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-515.7ZM454.63-350.6q-9.7-9.82-9.7-24.25v-420.78L380.8-731.5q-10.19 10.2-23.96 10.32-13.76.13-24.12-10.07-9.85-10.21-9.85-24.38 0-14.17 10.26-24.44l121.76-123q5.52-5.45 11.62-7.94 6.09-2.49 12.65-2.49 6.56 0 12.5 2.49 5.95 2.49 11.45 7.94L625.93-780q10.2 10.26 10.2 24.06 0 13.8-9.86 23.84-10.36 10.03-24.47 10.03-14.1 0-24.37-10.19l-64.36-63.37v420.78q0 14.43-9.88 24.25-9.87 9.82-24.37 9.82-14.49 0-24.19-9.82Z", "wait": "M310.15-142.15h339.7V-267q0-71.04-49.4-119.95-49.41-48.9-120.45-48.9t-120.45 48.9q-49.4 48.91-49.4 119.95v124.85ZM188.09-74.02q-14.68 0-24.37-9.7-9.7-9.69-9.7-24.37 0-14.67 9.7-24.37 9.69-9.69 24.37-9.69h53.93V-267q0-70.28 38.93-128.04Q319.87-452.8 384.43-480q-64.56-28.2-103.48-85.96-38.93-57.76-38.93-128.04v-123.85h-53.93q-14.68 0-24.37-9.69-9.7-9.7-9.7-24.37 0-14.68 9.7-24.49 9.69-9.82 24.37-9.82h583.82q14.68 0 24.49 9.82 9.82 9.81 9.82 24.49 0 14.67-9.82 24.37-9.81 9.69-24.49 9.69h-53.69V-694q0 70.28-38.93 128.04Q640.37-508.2 575.8-480q64.57 27.2 103.49 84.96 38.93 57.76 38.93 128.04v124.85h53.69q14.68 0 24.49 9.69 9.82 9.7 9.82 24.37 0 14.68-9.82 24.37-9.81 9.7-24.49 9.7H188.09Z", "flight": "M404.7-415.74 135.57-306.93q-21.92 8.71-41.73-4.36-19.82-13.08-19.82-37.75v-19.44q0-11.72 5.24-20.93 5.24-9.22 14.2-15.94l311.24-219v-186.56q0-30.68 22.19-52.99 22.2-22.32 53.11-22.32t53.11 22.32q22.19 22.31 22.19 52.99v186.56l311.48 219q8.72 6.72 14.08 15.94 5.36 9.21 5.36 20.93v19.44q0 24.67-19.94 37.75-19.93 13.07-41.85 4.36L555.3-415.74v164.83l108.05 75.28q7.72 5.24 12.19 13.58 4.48 8.33 4.48 17.29v20.43q0 18.92-14.81 30.25-14.82 11.34-33.25 5.86L480-134.46 328.04-88.22q-18.43 5.48-33.25-5.86-14.81-11.33-14.81-30.25v-20.43q0-8.96 4.48-17.29 4.47-8.34 12.19-13.58l108.05-75.28v-164.83Z", "call": "M795.48-114.02q-117.46 0-239.02-56.48-121.57-56.48-225.41-160.32-103.83-103.83-160.43-225.52-56.6-121.68-56.6-238.9 0-21.71 14.57-36.34 14.56-14.64 36.17-14.64h140q18.07 0 30.34 11.56 12.27 11.55 16.99 30.38l26.93 121.81q2.55 17.23-.67 30.76-3.22 13.54-13.36 23.2l-100.73 99.34q25.04 42.08 53.09 78.65 28.04 36.56 62.32 69.61 36.05 37.28 75.25 67.46 39.21 30.19 81.82 52.75l96.19-98.71q11.68-12.68 26.74-17.16 15.07-4.47 30.4-1.52l114.21 25.29q18.83 5.19 30.38 19.15 11.56 13.96 11.56 32.45v136.44q0 21.74-14.65 36.24-14.65 14.5-36.09 14.5ZM230.2-590.87l80.76-80.33-22.76-106.65H182.63q1.76 40.57 12.77 85.86t34.8 101.12Zm369.71 363.96q39.81 18.52 86.73 30.28 46.93 11.76 91.21 14v-106l-99.42-20.57-78.52 82.29ZM230.2-590.87Zm369.71 363.96Z", "mail": "M142.15-154.02q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-515.7q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34h675.7q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v515.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7Zm675.7-523.33L498.41-467.03q-4.69 2.49-8.81 4.11t-9.6 1.62q-5.48 0-9.6-1.62-4.12-1.62-8.81-4.11L142.15-677.35v455.2h675.7v-455.2ZM480-519.85l333.85-218h-666.7l332.85 218Zm-337.85-157.5v7.72-43.02.81-26.01 25.63-1.15 43.74-7.72 455.2-455.2Z", "print": "M304.15-110.91q-28.35 0-48.24-20.02t-19.89-48.11v-111.94h-93.87q-28.35 0-48.24-19.96t-19.89-48.41V-542q0-47.35 32.11-79.78 32.1-32.44 79.39-32.44h588.96q47.49 0 79.61 32.44 32.13 32.43 32.13 79.78v182.65q0 28.45-19.96 48.41-19.96 19.96-48.41 19.96h-93.63v111.94q0 28.09-19.96 48.11t-48.41 20.02h-351.7Zm-162-248.44h104.39v-16q2.63-20.2 19.06-34.6 16.43-14.4 38.55-14.4h351.7q22.12 0 38.55 14.4 16.43 14.4 19.06 34.6v16h104.39v-183.34q0-18.67-12.47-30.91-12.47-12.25-30.9-12.25H185.52q-18.26 0-30.82 12.63-12.55 12.63-12.55 31.22v182.65Zm513.7-294.87v-123.63h-351.7v123.63h-68.13v-123.63q0-28.45 19.89-48.41 19.89-19.96 48.24-19.96h351.7q28.45 0 48.41 19.96 19.96 19.96 19.96 48.41v123.63h-68.37Zm79.2 168.87q13.32 0 23.04-9.67 9.71-9.67 9.71-22.96 0-13.19-9.67-23.03-9.67-9.84-23.08-9.84-13.31 0-23.03 9.84t-9.72 23.03q0 13.2 9.72 22.91 9.72 9.72 23.03 9.72Zm-79.2 307.5v-178.13h-351.7v178.13h351.7Zm-513.7-408h675.7-675.7Z", "chat": "M234.02-234.02 132.2-132.2q-16.16 16.16-37.17 7.45-21.01-8.7-21.01-31.08v-662.02q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34h675.7q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v515.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27H234.02Zm-26-68.13h609.83v-515.7h-675.7v587.57l65.87-71.87Zm-65.87 0v-515.7 515.7ZM270-399h253q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-130h420q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Zm0-130h420q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H270q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5Z", "star": "M480-262.3 293.52-149.83q-9.43 5.72-19.63 5.1-10.19-.62-18.15-6.34-7.96-5.71-11.82-14.79-3.85-9.07-1.62-20.51l49.24-212.48-164.47-143.48q-8.96-7.71-10.94-17.41-1.98-9.69.38-18.89 2.36-9.2 10.44-15.53 8.07-6.34 19.51-7.34l217.47-19 84.24-200.72q4.48-10.43 13.56-15.53 9.07-5.1 18.27-5.1t18.27 5.1q9.08 5.1 13.56 15.53l84.24 200.72 217.71 19q11.2 1 19.27 7.34 8.08 6.33 10.44 15.53 2.36 9.2.38 18.89-1.98 9.7-10.94 17.41L668.46-398.85l49.24 212.48q2.23 11.44-1.62 20.51-3.86 9.08-11.82 14.79-7.96 5.72-18.15 6.34-10.2.62-19.63-5.1L480-262.3Z", "close": "M480-432.26 272.87-225.13q-10.2 10.2-23.87 10.2-13.67 0-23.87-10.2-10.2-10.2-10.2-23.87 0-13.67 10.2-23.87L432.26-480 225.13-687.13q-10.2-10.2-10.2-23.87 0-13.67 10.2-23.87 10.2-10.2 23.87-10.2 13.67 0 23.87 10.2L480-527.74l207.13-207.13q10.2-10.2 23.87-10.2 13.67 0 23.87 10.2 10.2 10.2 10.2 23.87 0 13.67-10.2 23.87L527.74-480l207.13 207.13q10.2 10.2 10.2 23.87 0 13.67-10.2 23.87-10.2 10.2-23.87 10.2-13.67 0-23.87-10.2L480-432.26Z", "check": "m378-338.22 359.89-359.65q10.2-10.2 24.49-10.2t24.49 10.2q10.2 10.2 10.2 24.49t-10.2 24.49L402.11-264.37q-10.2 10.2-24.11 10.2t-24.11-10.2L172.37-445.89q-10.2-10.2-9.82-24.49.38-14.29 10.58-24.49t24.49-10.2q14.29 0 24.49 10.2L378-338.22Z", "celebrate": "M187.93-183.63 494.04-293 296.3-491.74 187.93-183.63Zm741.61-497.11q-7.24 7-17.59 7-10.36 0-17.6-7l-1.28-1.52q-19-19-44.12-19.5-25.12-.5-44.88 19.5l-221.7 221.69q-7.72 7.48-18.44 7.36-10.71-.12-18.19-7.59-7.48-7.48-7.48-18.32t7.48-18.31L764.2-715.89q32.95-32.96 83.75-33.46 50.79-.5 83.98 32.46l-.71-.72q7.24 7.24 7 17.84-.24 10.6-8.68 19.03ZM382.52-817.22q7.24-7.24 17.84-7.24t17.84 7.24l8.28 8.05q35.95 36.19 35.45 90.25-.5 54.05-36.45 90.25l-9.52 9.52q-6.76 6.76-17 6.28-10.24-.48-19.63-10.35-6.76-6.52-6.76-16.28 0-9.76 6.76-16.52l12.28-12.52q23.24-23 21.74-52.38-1.5-29.38-21.74-49.62l-10.04-10.05q-7.24-7.24-7.12-17.95.12-10.72 8.07-18.68Zm170.2-68.69q7.48-7.48 18.43-7.48 10.96 0 18.44 7.48l44.56 44.56q31.96 33.2 32.96 83.37 1 50.18-31.96 83.13L501.5-541.2q-7.48 7.48-18.32 7.48-10.83 0-18.31-7.48-7.48-7.47-7.48-18.43t7.48-18.44l131.41-131.41q19-19 18.5-48.5t-19.5-48.5l-42.56-42.56q-7.48-7.48-7.48-18.44 0-10.95 7.48-18.43Zm309.32 512.17q-7.47 7.48-18.43 7.48t-18.44-7.48l-33.56-33.56q-23-23-48-23t-48 23l-30.37 30.37q-7.72 7.47-18.56 7.47-10.83 0-18.31-7.47-7.72-7.48-7.6-18.44.12-10.96 7.6-18.43l27.61-27.37q36.19-36.2 86.75-37.2 50.55-1 86.75 35.2l32.56 32.56q7.48 7.48 7.48 18.44 0 10.95-7.48 18.43ZM187.93-183.63Zm-90.76 46.5 151.16-422.7q4.47-11.19 13.17-16.91 8.7-5.72 18.89-5.72 5.72 0 11.94 2.24 6.21 2.24 11.93 7.72L578.8-301.96q5.48 5.72 7.72 11.94 2.24 6.22 2.24 12.93 0 10.2-5.72 18.77-5.71 8.58-16.91 13.06L141.2-93.11q-10.2 3.48-19.78 1.24-9.57-2.24-16.53-9.2-6.72-6.71-8.84-16.29-2.12-9.57 1.12-19.77Z", "volunteer": "m562.72-109.28 248-78q0-20-15.5-34t-36.5-13H548.04q-14.56 1-29.9-2-15.34-3-30.42-7.99l-66-19.96q-12-3.75-18-15.79-6-12.05-2-24.09 4-11.97 15.28-17.95 11.27-5.98 23.72-.98l66.15 21.47q10.04 3.77 21 5.63 10.96 1.86 21.87 1.66h55.99q2 0 0 0h-.01q0-21-14-36.5t-34-23.5l-218-83h-81.37v238.48l304.37 89.52Zm-15.39 62.02-288.98-82.81q-3.68 27.24-25.97 41.65-22.29 14.4-42.16 14.4h-86.87q-28.11 0-48.12-20.01-20.01-20.02-20.01-48.12v-292.5q0-28.11 20.01-48.12 20.01-20.01 48.12-20.01h234.89q6.05 0 12.1 1.12t12.01 3.36l217.28 81.76q43.44 16.71 69.01 48.03 25.58 31.31 25.58 74.23h84.5q53.12 0 90.31 36.16 37.19 36.16 37.19 88.84 0 12.84-6.7 23.31-6.69 10.47-17.89 13.95L586.11-47.26q-9.37 2.24-19.48 2.24-10.11 0-19.3-2.24Zm-446.61-92.02h91.13v-298h-91.13v298Zm524.17-356.94q-12.26-4.98-22.56-14.17L482.72-626.28q-29.6-28.08-50.28-62.11-20.68-34.04-20.68-74.33 0-54.19 36.2-92.91 36.19-38.72 89.87-38.72 33.76 0 61.64 17.02 27.88 17.03 50.24 42.07 22.36-25.04 50.39-42.07 28.03-17.02 61.73-17.02 53.31 0 89.69 38.72 36.37 38.72 36.37 92.91 0 40.11-20.98 74.15-20.98 34.05-50.21 62.29L697.09-510.39q-10.06 9.19-22.25 14.17t-24.94 4.98q-12.75 0-25.01-4.98Zm24.94-57.61L769.05-670.7q20.18-19.35 36.76-41.52t16.58-50.02q0-27.09-17.14-46.97t-43.38-19.88q-19.77 0-36.43 11t-29.71 26.57l-20.65 24.71q-10.17 11.33-25.19 11.33-15.02 0-25.05-11.33l-21.21-24.76q-13-15.4-29.54-26.46t-36.3-11.06q-26.25 0-43.39 19.88t-17.14 46.97q0 27.63 16.72 49.88 16.71 22.24 36.8 41.69l119.05 116.84Zm0-184.89Z", "gift": "M142.15-276.52v94.37h675.7v-94.37h-675.7Zm0-449.7H259.5q-4.76-9-7.88-22.42-3.12-13.42-3.12-24.58 0-48.09 33.84-81.86 33.83-33.77 80.99-33.77 31.37 0 57.68 15.62 26.32 15.62 41.56 39.86L480-805.7l18.43-27.67q16.24-25.24 41.62-40.36 25.38-15.12 54.58-15.12 49.04 0 82.95 33.29 33.92 33.29 33.92 82.42 0 10.92-2.5 22.04t-7.5 24.88h116.35q27.7 0 48.03 20.34 20.34 20.33 20.34 48.03v475.7q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-675.7q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-475.7q0-27.7 20.27-48.03 20.26-20.34 47.86-20.34Zm0 337.2h675.7v-268.83H576.02l79.18 109.98q8 10.48 5.38 23.2-2.62 12.71-13.12 20.79-10.74 8.16-23.32 6.04-12.57-2.12-20.81-13.59L480-683.48 356.67-511.43q-8.24 11.47-20.44 13.59-12.2 2.12-23.47-6.12-10.48-8-13.1-20.71-2.62-12.72 5.38-23.2l79.42-109.98H142.15v268.83Zm259.72-346.7q15.5-15.5 15.5-37.38 0-21.88-15.5-37.5-15.5-15.62-37.5-15.62t-37.5 15.62q-15.5 15.62-15.5 37.5 0 21.88 15.5 37.38 15.5 15.5 37.5 15.5t37.5-15.5Zm192.76 15.5q23 0 38.5-15.5t15.5-37.38q0-21.88-15.5-37.5-15.5-15.62-38.5-15.62-21 0-36.5 15.62t-15.5 37.5q0 21.88 15.5 37.38 15.5 15.5 36.5 15.5Z", "pin": "M640.22-782.39v328.17l75.8 66.81q5.48 5.48 7.84 11.79 2.36 6.31 2.36 13v20.02q0 14.36-9.94 24.06-9.94 9.69-24.37 9.69H514.07v234.57q0 14.42-9.88 24.24-9.87 9.82-24.37 9.82-14.49 0-24.19-9.82-9.7-9.82-9.7-24.24v-234.57H268.09q-14.43 0-24.25-9.78t-9.82-24.14v-20.04q0-6.69 2.24-12.91 2.24-6.21 7.72-11.69l70.04-66.81v-328.17h-20q-12.99-1.2-21.49-10.59-8.51-9.39-8.51-22.93 0-14.5 9.82-24.2 9.82-9.69 24.25-9.69h357.82q14.43 0 24.37 9.87 9.94 9.87 9.94 24.37 0 13.54-8.63 22.76-8.62 9.21-21.37 10.41h-20ZM326.26-377.22h301.48l-55.89-51.89v-352.56h-189.7v352.56l-55.89 51.89Zm150.74 0Z", "place": "M480-163.78q131.8-119.57 194.83-215.8 63.02-96.22 63.02-173.14 0-116.8-74.9-190.96-74.91-74.17-182.95-74.17-108.04 0-182.95 74.17-74.9 74.16-74.9 190.96 0 76.92 64.52 173.02Q351.2-283.59 480-163.78Zm-22.7 65.06q-11.21-3.74-19.69-11.98-43.44-38.47-93.15-88.21-49.72-49.74-92.08-107.1-42.36-57.36-70.36-120.2-28-62.83-28-126.51 0-152.39 98.41-242.94 98.42-90.56 227.57-90.56 129.15 0 227.68 90.56 98.54 90.55 98.54 242.94 0 63.68-28.12 126.51-28.12 62.84-70.48 120.2t-92.08 107.1q-49.71 49.74-92.91 88.21-8.72 8.24-19.93 11.98-11.22 3.74-22.7 3.74-11.48 0-22.7-3.74ZM480-560Zm50.93 50.82q20.98-20.86 20.98-50.82t-20.98-50.93q-20.97-20.98-50.93-20.98t-50.82 20.98q-20.85 20.97-20.85 50.93t20.85 50.82q20.86 20.85 50.82 20.85t50.93-20.85Z", "campaign": "M858.37-447.37h-92.84q-13.98 0-23.44-9.46t-9.46-23.3q0-13.83 9.5-23.16 9.49-9.34 23.37-9.34h92.87q13.78 0 23.2 9.46 9.43 9.46 9.43 23.3 0 13.83-9.43 23.16-9.42 9.34-23.2 9.34ZM680.41-275.66q8.66-10.73 21.68-12.85 13.02-2.12 24.08 6.36l75.16 55.67q10.71 8.48 12.95 21.5 2.24 13.02-6.36 24.09-8.59 10.96-21.62 13.19-13.02 2.24-24.39-6.55l-75.08-55.6q-10.72-8.48-12.96-21.6-2.24-13.13 6.54-24.21Zm120.92-457.86-72.16 54.67q-11.06 8.48-24.08 6.36-13.02-2.12-21.68-12.85-8.78-10.74-6.66-24.03 2.12-13.3 13.08-21.78l72.39-54.92q11.06-8.47 24.08-6.23 13.03 2.23 21.5 12.95 8.72 10.96 6.48 24.15-2.24 13.2-12.95 21.68ZM199-354.02h-64.5q-27.38-.96-46.44-20.87T69-422.15v-115.7q0-28.21 20.08-48.29t48.29-20.08H313.3l156.68-93.71q17.15-10.2 34.18-.26 17.04 9.95 17.04 29.6v381.18q0 19.65-17.04 29.6-17.03 9.94-34.18-.26L313.3-354.02h-44.97v125.45q0 14.67-9.99 24.61-10 9.94-24.73 9.94-14.74 0-24.68-9.94-9.93-9.94-9.93-24.61v-125.45Zm253.83 4.43v-260.82l-121.85 72.56H137.37v115.7h193.61l121.85 72.56Zm108.37 9.57v-280.2q29.63 24.72 47.56 61.01 17.94 36.3 17.94 79.21t-17.89 79.18q-17.89 36.27-47.61 60.8ZM295.22-480Z", "download": "M467.34-331.32q-5.95-2.48-11.45-7.94L302.26-492.89q-10.19-10.47-9.69-24.51.5-14.04 10.3-24.23 10.68-10.23 24.81-10.1 14.12.14 24.32 10.34l93.93 94.69v-325.21q0-14.4 9.88-24.35 9.87-9.96 24.37-9.96 14.49 0 24.19 9.96 9.7 9.95 9.7 24.35v325.21L609-541.39q10-10.2 23.61-9.96 13.62.25 24.23 10.46 10.09 10.22 9.98 24.47-.12 14.25-10.32 24.53L504.11-339.26q-5.52 5.46-11.62 7.94-6.09 2.49-12.65 2.49-6.56 0-12.5-2.49Zm-245.19 177.3q-27.6 0-47.86-20.27-20.27-20.26-20.27-47.86v-108.94q0-14.42 9.87-24.24 9.87-9.82 24.37-9.82 14.5 0 24.2 9.82 9.69 9.82 9.69 24.24v108.94h515.7v-108.94q0-14.42 9.87-24.24 9.87-9.82 24.35-9.82 14.48 0 24.31 9.82 9.84 9.82 9.84 24.24v108.94q0 27.6-20.34 47.86-20.33 20.27-48.03 20.27h-515.7Z", "link": "M280-274.02q-85.63 0-145.8-60.18Q74.02-394.37 74.02-480q0-85.63 60.18-145.92 60.17-60.3 145.8-60.3h133.3q14.43 0 24.25 9.99t9.82 24.49q0 14.5-9.82 24.2-9.82 9.69-24.25 9.69H280q-57.62 0-97.73 40.05-40.12 40.05-40.12 97.56 0 57.52 40.12 97.81 40.11 40.28 97.73 40.28h133.3q14.43 0 24.25 9.87t9.82 24.37q0 14.5-9.82 24.19-9.82 9.7-24.25 9.7H280Zm72.37-174.55q-13.23 0-22.33-9.03-9.11-9.03-9.11-22.58 0-13.54 8.99-22.4 8.98-8.85 22.45-8.85h255.26q13.23 0 22.33 9.03 9.11 9.03 9.11 22.58 0 13.54-8.99 22.4-8.98 8.85-22.45 8.85H352.37Zm194.56 174.55q-14.66 0-24.48-9.87t-9.82-24.37q0-14.5 9.82-24.2 9.82-9.69 24.48-9.69H680q57.62 0 97.73-40.05 40.12-40.05 40.12-97.56 0-57.52-40.12-97.81-40.11-40.28-97.73-40.28H546.93q-14.66 0-24.48-9.87t-9.82-24.37q0-14.5 9.82-24.31 9.82-9.82 24.48-9.82H680q85.63 0 145.92 60.3 60.3 60.29 60.3 145.92t-60.3 145.8Q765.63-274.02 680-274.02H546.93Z", "house": "M259.44-154.02q-25.87 0-44.3-18.32-18.44-18.32-18.44-44.31v-326.98l-95.31 71.98q-11.48 9.19-24.75 7.33-13.27-1.85-22.23-13.29-8.95-10.96-6.71-24.75 2.23-13.79 13.43-22.75l377.85-289.04q9.19-6.96 19.52-10.94 10.32-3.98 21.5-3.98t21.5 3.98q10.33 3.98 19.52 10.94l133.15 101.3v-41.93q0-21.43 15.34-36.44 15.33-15 39.09-15 22.55 0 38.13 15.84 15.57 15.84 15.57 38.47v121.52l137.05 105.28q11.19 8.96 12.69 22.75t-7.21 24.87q-8.96 11.32-22.35 13.17-13.39 1.86-24.63-7.33l-95.55-73.22v328.22q0 25.99-18.34 44.31-18.35 18.32-44.11 18.32h-110.7q-25.86 0-44.3-18.32-18.44-18.32-18.44-44.31V-393.3h-92.82v176.65q0 25.99-18.35 44.31-18.35 18.32-44.11 18.32H259.44Zm5.63-68.13h102.06v-174.98q0-25.65 18.4-44.14 18.4-18.49 44.23-18.49h100.72q25.73 0 44.06 18.49 18.33 18.49 18.33 44.14v174.98h101.3v-374.18L480-761.17 265.07-596.33v374.18Zm128.5-340.44h172.86q0-33.95-25.82-56.17t-60.58-22.22q-34.75 0-60.61 22.06-25.85 22.06-25.85 56.33Zm-26.44 340.44v-174.98q0-25.65 18.42-44.14 18.43-18.49 44.3-18.49h100.63q25.73 0 44.06 18.49 18.33 18.49 18.33 44.14v174.98-174.98q0-25.65-18.33-44.14-18.33-18.49-44.06-18.49H429.76q-25.83 0-44.23 18.49t-18.4 44.14v174.98Z", "info": "M506.29-286.75q9.34-9.38 9.34-23.25v-177.37q0-13.87-9.46-23.25t-23.3-9.38q-13.83 0-23.16 9.38-9.34 9.38-9.34 23.25V-310q0 13.87 9.46 23.25t23.3 9.38q13.83 0 23.16-9.38Zm-.28-313.89q10.58-10.24 10.58-25.36 0-16.24-10.52-26.92-10.51-10.67-26.05-10.67-15.81 0-26.21 10.67-10.4 10.68-10.4 26.8 0 15.27 10.58 25.49 10.58 10.22 26.01 10.22 15.43 0 26.01-10.23ZM480.3-74.02q-84.2 0-158.04-31.88-73.84-31.88-129.16-87.2-55.32-55.32-87.2-129.2-31.88-73.88-31.88-158.17 0-84.28 31.88-158.2 31.88-73.91 87.16-128.74 55.28-54.84 129.18-86.82 73.9-31.99 158.21-31.99 84.3 0 158.25 31.97 73.94 31.97 128.75 86.77 54.82 54.8 86.79 128.88 31.98 74.08 31.98 158.33 0 84.24-31.99 158.07-31.98 73.84-86.82 128.95-54.83 55.1-128.87 87.17Q564.5-74.02 480.3-74.02Zm.2-68.13q140.54 0 238.95-98.75 98.4-98.76 98.4-239.6 0-140.54-98.22-238.95-98.21-98.4-239.75-98.4-140.16 0-238.95 98.22-98.78 98.21-98.78 239.75 0 140.16 98.75 238.95 98.76 98.78 239.6 98.78ZM480-480Z"};
+const ic=(n,cls)=>`<svg class="icn ${cls||""}" viewBox="0 -960 960 960" aria-hidden="true"><path d="${ICON_PATHS[n]}"/></svg>`;
 /* ---------- sample data (used only when SCRIPT_URL is empty) ---------- */
 function dogArt(coat, accent, bg, ears, seed){
   // friendly illustrated placeholder, clearly not a real photo
@@ -331,9 +339,9 @@ const SAMPLE = (()=> {
     {title:"Cause for Paws Adoption Event (sample)",date:d(45),start:"10:00",end:"15:00",place:"Afook-Chinen Civic Auditorium",address:"323 Manono St, Hilo, HI 96720",details:"Dozens of dogs, local vendors, free pet food pantry and spay/neuter sign-ups.",link:""},
   ];
   const news = [
-    {date:d(-1),kind:"Adopted",title:"Lilikoi found a home! 🎉",text:"",photo:dogArt('#c7874a','#fff1dc','#ffe3dc','floppy',11),dog:"Lilikoi",pin:""},
+    {date:d(-1),kind:"Adopted",title:"Lilikoi found a home!",text:"",photo:dogArt('#c7874a','#fff1dc','#ffe3dc','floppy',11),dog:"Lilikoi",pin:""},
     {date:d(-2),kind:"Volunteer",title:"Dog walkers needed on weekend mornings",text:"Love dogs but can’t adopt right now? Come walk our pups in Keaʻau on Saturday and Sunday mornings. No experience needed; we’ll show you the ropes.",photo:"",link:"",pin:"yes"},
-    {date:d(-5),kind:"Adopted",title:"Pua found a home! 🎉",text:"Pua went home with the Kahale ʻohana in Hilo and already has a new best friend: their 7-year-old son.",photo:dogArt('#2f2a27','#8f7b6b','#e5def5','up',12),dog:"Pua",pin:""},
+    {date:d(-5),kind:"Adopted",title:"Pua found a home!",text:"Pua went home with the Kahale ʻohana in Hilo and already has a new best friend: their 7-year-old son.",photo:dogArt('#2f2a27','#8f7b6b','#e5def5','up',12),dog:"Pua",pin:""},
     {date:d(-9),kind:"Wish list",title:"Our wish list this month",text:"We’re running low on puppy food, old towels and large crates. Drop-offs welcome by appointment. Mahalo!",photo:"",pin:""}
   ];
   return {dogs, events, news, sample:true};
@@ -385,7 +393,7 @@ async function load(){
 }
 const visibleDogs = () => (DATA.dogs||[]).filter(d => !/adopted|hidden|hold/i.test(d.status||'') && d.name);
 const newsItems = () => (DATA.news||[]).filter(n=>n.title).sort((a,b)=>(yes(b.pin)-yes(a.pin)) || String(b.date||'').localeCompare(String(a.date||'')));
-const KIND_ICON = k => /adopt/i.test(k)?'🎉':/volunt/i.test(k)?'🙋':/wish|donat|need/i.test(k)?'🎁':'📣';
+const KIND_ICON = k => ic(/adopt/i.test(k)?'celebrate':/volunt/i.test(k)?'volunteer':/wish|donat|need/i.test(k)?'gift':'campaign');
 const kindClass = k => /adopt/i.test(k)?'adopted':/volunt/i.test(k)?'volunteer':/wish|donat|need/i.test(k)?'wish':'';
 function niceDate(s){ if(!s) return ''; const n=-daysUntil(s); if(n===0) return 'Today'; if(n===1) return 'Yesterday'; if(n<7&&n>0) return n+' days ago'; const dt=parseDate(s); return `${MON[dt.getMonth()]} ${dt.getDate()}${dt.getFullYear()!==new Date().getFullYear()?', '+dt.getFullYear():''}`; }
 function newsTeaser(){
@@ -397,12 +405,12 @@ function viewNews(){
   const items = newsItems().slice(0,40);
   $('#app').innerHTML = `<div class="sechead"><h2>News & happy tails</h2></div>
   <div class="news">${items.map(n=>{
-    const text = n.text || (/adopt/i.test(n.kind) && n.dog ? `Another happy tail! Mahalo to everyone who helped ${n.dog} find a forever home. 💛` : '');
+    const text = n.text || (/adopt/i.test(n.kind) && n.dog ? `Another happy tail! Mahalo to everyone who helped ${n.dog} find a forever home.` : '');
     return `<article class="post ${yes(n.pin)?'pin':''}">${n.photo?`<img loading="lazy" src="${esc(n.photo)}" alt="${esc(n.dog||n.title)}">`:''}
-    <div class="tx"><span class="kind ${kindClass(n.kind)}">${KIND_ICON(n.kind)} ${esc(n.kind||'News')}</span>${yes(n.pin)?' <span class="kind wish">📌 Pinned</span>':''}
+    <div class="tx"><span class="kind ${kindClass(n.kind)}">${KIND_ICON(n.kind)} ${esc(n.kind||'News')}</span>${yes(n.pin)?` <span class="kind wish">${ic('pin')} Pinned</span>`:''}
     <h3>${esc(n.title)}</h3>${text?`<p>${esc(text)}</p>`:''}<div class="when">${niceDate(n.date)}</div>
     ${safeUrl(n.link)?`<div class="actions"><a class="btn sec" href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">${/volunt/i.test(n.kind)?'Sign up / learn more':'Learn more'}</a></div>`:''}</div></article>`;}).join('') ||
-    '<div class="box" style="text-align:center"><div style="font-size:2.5rem">📰</div><p><b>No news yet.</b> Check back soon!</p></div>'}</div>`;
+    '<div class="box" style="text-align:center"><div class="big">'+ic('news')+'</div><p><b>No news yet.</b> Check back soon!</p></div>'}</div>`;
 }
 const upcomingEvents = () => (DATA.events||[]).filter(e=>e.date && daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
 
@@ -434,7 +442,7 @@ const lbs = d => { const m = String(d.weight||'').match(/(\d+(\.\d+)?)/); return
 function flightBox(d){
   const w = lbs(d);
   const inter = !w ? '$250 for dogs up to 30 lbs, $350 for larger dogs' : w <= 30 ? '$250' : '$350';
-  return `<div class="fly">✈️ <b>Not on the Big Island?</b> ${esc(d.name)} can fly to you.<br>
+  return `<div class="fly">${ic('flight')} <b>Not on the Big Island?</b> ${esc(d.name)} can fly to you.<br>
     Inter-island (Oʻahu, Maui, Kauaʻi…): <b>${inter}</b>${w?'':''} plus crate return.<br>
     Mainland US: <b>$350</b> (boarding extra if there’s a layover).</div>`;
 }
@@ -471,10 +479,11 @@ async function makeCard(d){
   x.fillStyle = '#0f6e6e'; x.fillRect(0, 0, W, H);
   const im = await photoForCanvas((d.photos || [])[0]);
   if (im) { const s = Math.max(W / im.width, PH / im.height), w = im.width * s, h = im.height * s; x.drawImage(im, (W - w) / 2, (PH - h) / 2.6, w, h); }
-  else { x.fillStyle = '#e3f3f1'; x.fillRect(0, 0, W, PH); x.font = '300px serif'; x.textAlign = 'center'; x.fillText('🐶', W / 2, PH / 2 + 100); x.textAlign = 'left'; }
+  else { x.fillStyle = '#e3f3f1'; x.fillRect(0, 0, W, PH); x.save(); x.translate(W/2-150, PH/2+150); x.scale(300/960, 300/960); x.fillStyle = '#0f6e6e'; x.fill(new Path2D(ICON_PATHS.pets)); x.restore(); }
   // ribbon
-  x.fillStyle = '#f6b84b'; x.beginPath(); x.roundRect ? x.roundRect(40, 40, 360, 84, 42) : x.rect(40, 40, 360, 84); x.fill();
-  x.fillStyle = '#4a3300'; x.font = '600 46px Fredoka, sans-serif'; x.fillText('Adopt me! 🐾', 72, 98);
+  x.fillStyle = '#f6b84b'; x.beginPath(); x.roundRect ? x.roundRect(40, 40, 330, 84, 42) : x.rect(40, 40, 330, 84); x.fill();
+  x.fillStyle = '#4a3300'; x.font = '600 46px Fredoka, sans-serif'; x.fillText('Adopt me!', 72, 98);
+  x.save(); x.translate(296, 104); x.scale(44/960, 44/960); x.fill(new Path2D(ICON_PATHS.pets)); x.restore();
   // text panel
   x.fillStyle = '#0f6e6e'; x.fillRect(0, PH, W, H - PH);
   x.fillStyle = '#fff'; x.font = '700 92px Fredoka, sans-serif'; x.fillText('Meet ' + d.name + '!', 56, PH + 110);
@@ -502,20 +511,20 @@ async function openShare(d){
   const m = $('#modal'), url = dogUrl(d, 'share');
   const text = `Meet ${d.name}! ${d.tagline || [d.age, d.sex].filter(Boolean).join(', ')} — looking for a home with ${CONFIG.ORG_NAME}.`;
   m.innerHTML = `<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Share ${esc(d.name)}">
-    <button class="x" id="mx" aria-label="Close">✕</button><h2>Share ${esc(d.name)}</h2>
+    <button class="x" id="mx" aria-label="Close">${ic('close')}</button><h2>Share ${esc(d.name)}</h2>
     <p style="margin:4px 0 0;color:var(--muted)">Every share helps ${esc(d.name)} find a family.</p>
-    <div id="smaking" class="hint" style="text-align:center;padding:30px 0">🎨 Making ${esc(d.name)}’s picture…</div>
+    <div id="smaking" class="hint" style="text-align:center;padding:30px 0">Making ${esc(d.name)}’s picture…</div>
     <img class="shareimg" id="simg" alt="Share picture of ${esc(d.name)}" hidden>
     <div class="sharebtns">
-      <button class="btn pri" id="sgo">📤 Share picture</button>
-      <button class="btn sec" id="ssave">⬇️ Save picture</button>
+      <button class="btn pri" id="sgo">${ic('share')} Share picture</button>
+      <button class="btn sec" id="ssave">${ic('download')} Save picture</button>
       <a class="btn sec" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Facebook</a>
-      <button class="btn sec" id="scopy">🔗 Copy link</button>
+      <button class="btn sec" id="scopy">${ic('link')} Copy link</button>
     </div>
     <p class="hint">For Instagram, save the picture and post it from your photos.</p></div></div>`;
   const close = () => { m.innerHTML = ''; };
   $('#mx').onclick = close; $('#mbg').onclick = e => { if (e.target.id === 'mbg') close(); };
-  $('#scopy').onclick = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); $('#scopy').textContent = '✓ Copied'; } catch (e) { prompt('Copy this:', text + ' ' + url); } };
+  $('#scopy').onclick = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); $('#scopy').innerHTML = ic('check')+' Copied'; } catch (e) { prompt('Copy this:', text + ' ' + url); } };
   let blob = null; const fname = 'Adopt-' + d.name.replace(/[^\w]+/g, '-') + '.png';
   try { const c = await makeCard(d); if (!$('#simg')) return; $('#simg').src = c.toDataURL('image/png'); $('#simg').hidden = false; blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) { if ($('#simg')) $('#simg').remove(); }
   if ($('#smaking')) $('#smaking').remove();
@@ -525,7 +534,7 @@ async function openShare(d){
     try {
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Meet ' + d.name, text: text + ' ' + url });
       else if (navigator.share) await navigator.share({ title: 'Meet ' + d.name, text, url });
-      else { await navigator.clipboard.writeText(text + ' ' + url); $('#sgo').textContent = '✓ Link copied'; }
+      else { await navigator.clipboard.writeText(text + ' ' + url); $('#sgo').innerHTML = ic('check')+' Link copied'; }
     } catch (e) {}
   };
 }
@@ -536,15 +545,15 @@ async function viewCards(){
   const dogs = visibleDogs().filter(d => !/pending/i.test(d.status || ''));
   const goodTxt = d => [['kids', d.kids], ['dogs', d.dogs], ['cats', d.cats]].filter(([, v]) => yes(v) || /older/i.test(v || '')).map(([k, v]) => /older/i.test(v) ? 'older kids' : k).join(', ');
   $('#app').innerHTML = `<a class="back" href="#/">‹ All dogs</a>
-  <div class="cardsbar"><h2 style="flex:1">Kennel cards</h2><button class="btn pri" onclick="print()">🖨️ Print</button></div>
+  <div class="cardsbar"><h2 style="flex:1">Kennel cards</h2><button class="btn pri" onclick="print()">${ic('print')} Print</button></div>
   <p class="hint" style="margin-top:-6px">Two cards per page. Tape one to each kennel at adoption events: people scan the code to see the dog and apply on the spot.</p>
   ${dogs.map(d => `<div class="kc">
     <div class="kp"><img src="${esc((d.photos || [])[0] || '')}" alt=""></div>
     <div><h2>Hi, I’m ${esc(d.name)}!</h2>
       <div class="kf">${[d.age, d.sex, d.size, d.weight].filter(Boolean).map(esc).join(' · ')}</div>
       ${d.tagline ? `<div class="kt">${esc(d.tagline)}</div>` : ''}
-      ${goodTxt(d) ? `<div>✓ Good with ${esc(goodTxt(d))}</div>` : ''}
-      ${yes(d.fosterToAdopt) ? '<div>🏡 Foster-to-adopt available</div>' : ''}
+      ${goodTxt(d) ? `<div>${ic('check')} Good with ${esc(goodTxt(d))}</div>` : ''}
+      ${yes(d.fosterToAdopt) ? `<div>${ic('house')} Foster-to-adopt available</div>` : ''}
       <div class="kq">${qrSvg(dogUrl(d, 'kennel'))}<b>Scan me to see my story & apply to adopt!</b></div></div>
     <div class="kfoot"><span>${esc(CONFIG.ORG_NAME)}</span><span>${esc(CONFIG.PHONE)} · ${esc(CONFIG.EMAIL)}</span></div>
   </div>`).join('') || '<div class="box">No dogs to print yet.</div>'}`;
@@ -563,10 +572,10 @@ function toggleFav(id, btn){
   if(FAVS.has(id)){ FAVS.delete(id); delete FAV_NAMES[id]; }
   else { FAVS.add(id); const d=(DATA.dogs||[]).find(x=>String(x.id)===id); if(d) FAV_NAMES[id]=d.name; }
   saveFavs();
-  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{ b.classList.toggle('on',isFav(id)); b.textContent=isFav(id)?'♥':'♡'; b.setAttribute('aria-pressed',isFav(id)); b.classList.remove('pop'); void b.offsetWidth; if(isFav(id)) b.classList.add('pop'); });
-  const c=document.querySelector('.chip.fav'); if(c) c.textContent=`♥ My favorites${FAVS.size?' ('+FAVS.size+')':''}`;
+  document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{ b.classList.toggle('on',isFav(id)); b.innerHTML=ic(isFav(id)?'heartf':'heart'); b.setAttribute('aria-pressed',isFav(id)); b.classList.remove('pop'); void b.offsetWidth; if(isFav(id)) b.classList.add('pop'); });
+  const c=document.querySelector('.chip.fav'); if(c) c.innerHTML=`${ic('heartf')} My favorites${FAVS.size?' ('+FAVS.size+')':''}`;
 }
-function heartBtn(d){ const on=isFav(d.id); return `<button class="heart ${on?'on':''}" data-fav="${esc(d.id)}" aria-pressed="${on}" aria-label="Save ${esc(d.name)} to favorites">${on?'♥':'♡'}</button>`; }
+function heartBtn(d){ const on=isFav(d.id); return `<button class="heart ${on?'on':''}" data-fav="${esc(d.id)}" aria-pressed="${on}" aria-label="Save ${esc(d.name)} to favorites">${ic(on?'heartf':'heart')}</button>`; }
 const joinNames = a => a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a[a.length-1];
 /* favorites that have been adopted since last visit: tell them once, then clear */
 let favNotes = [];
@@ -581,14 +590,14 @@ function checkFavs(){
   gone.forEach(id=>{ const n=nameOf(id); const st=((DATA.dogs||[]).find(d=>String(d.id)===id)||{}).status||'';
     (n && (adoptedNews.has(n.toLowerCase()) || /adopted/i.test(st)) ? adopted : other).push(n); });
   gone.forEach(id=>{ FAVS.delete(id); delete FAV_NAMES[id]; }); saveFavs();
-  if(adopted.length) favNotes.push(`💛 Good news: your favorite${adopted.length>1?'s':''} ${esc(joinNames(adopted))} found ${adopted.length>1?'homes':'a home'}!`);
+  if(adopted.length) favNotes.push(`${ic('heartf')} Good news: your favorite${adopted.length>1?'s':''} ${esc(joinNames(adopted))} found ${adopted.length>1?'homes':'a home'}!`);
   const named = other.filter(Boolean), unnamed = other.length - named.length;
-  if(named.length) favNotes.push(`💛 ${esc(joinNames(named))} ${named.length>1?'are':'is'} no longer listed. ${named.length>1?'They':'They'} may have found a home!`);
-  else if(unnamed) favNotes.push(`💛 ${unnamed===1?'One of your favorite dogs is':unnamed+' of your favorite dogs are'} no longer listed. They may have found a home!`);
+  if(named.length) favNotes.push(`${ic('heartf')} ${esc(joinNames(named))} ${named.length>1?'are':'is'} no longer listed. ${named.length>1?'They':'They'} may have found a home!`);
+  else if(unnamed) favNotes.push(`${ic('heartf')} ${unnamed===1?'One of your favorite dogs is':unnamed+' of your favorite dogs are'} no longer listed. They may have found a home!`);
 }
 const FILTERS = [
-  ['favs','♥ My favorites',d=>isFav(d.id)],
-  ['wait','⏳ Waiting longest',d=>yes(d.urgent)],
+  ['favs','My favorites',d=>isFav(d.id),'heartf'],
+  ['wait','Waiting longest',d=>yes(d.urgent),'wait'],
   ['puppy','Puppies',isPuppy],['senior','Seniors',isSenior],
   ['female','Females',d=>/^f/i.test(d.sex)],['male','Males',d=>/^m/i.test(d.sex)],
   ['small','Small',d=>/small/i.test(d.size)],['medium','Medium',d=>/medium/i.test(d.size)],['large','Large',d=>/large|x-?large/i.test(d.size)],
@@ -615,8 +624,8 @@ function filteredDogs(){
   return list;
 }
 function gridHtml(list, all){
-  return `${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Apply from each dog’s page, or ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn sec" id="askfavs">💬 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
-    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${(DATA.failed||(!DATA.sample&&!all.length))?`${DATA.failed?'Couldn’t load the dogs right now.':'Our dog list is updating.'} You can see all our adoptable dogs on our adoption page.<div class="actions" style="justify-content:center"><a class="btn pri" href="${esc(CONFIG.ADOPT_PAGE_URL)}" target="_blank" rel="noopener">See adoptable dogs</a></div>`:filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
+  return `${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Apply from each dog’s page, or ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn sec" id="askfavs">${ic('chat')} Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
+    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${(DATA.failed||(!DATA.sample&&!all.length))?`${DATA.failed?'Couldn’t load the dogs right now.':'Our dog list is updating.'} You can see all our adoptable dogs on our adoption page.<div class="actions" style="justify-content:center"><a class="btn pri" href="${esc(CONFIG.ADOPT_PAGE_URL)}" target="_blank" rel="noopener">See adoptable dogs</a></div>`:filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the heart on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
 }
 function renderGrid(){
   const all = visibleDogs(), list = filteredDogs();
@@ -628,10 +637,10 @@ function viewHome(){
   const all = visibleDogs();
   const dotd = dogOfTheDay();
   $('#app').innerHTML = `
-    ${favNotes.map((t,i)=>`<div class="note"><div>${t} Mahalo for caring about our dogs.</div><button data-dismiss="${i}" aria-label="Dismiss">✕</button></div>`).join('')}
+    ${favNotes.map((t,i)=>`<div class="note"><div>${t} Mahalo for caring about our dogs.</div><button data-dismiss="${i}" aria-label="Dismiss">${ic('close')}</button></div>`).join('')}
     ${eventBanner()}
     ${dotd?`<a class="dotd" href="#/dog/${encodeURIComponent(dotd.id)}">
-      <div class="ph"><img src="${esc((dotd.photos||[])[0]||'')}" alt="${esc(dotd.name)}"><span class="ribbon">⭐ Dog of the Day</span></div>
+      <div class="ph"><img src="${esc((dotd.photos||[])[0]||'')}" alt="${esc(dotd.name)}"><span class="ribbon">${ic('star')} Dog of the Day</span></div>
       <div class="tx"><h2>Meet ${esc(dotd.name)}!</h2><div class="tag">${esc(dotd.tagline||'')}</div>
       <p>${[dotd.sex,dotd.age,dotd.size,dotd.breed].filter(Boolean).map(esc).join(' · ')}</p>
       <p>${esc(blurb(dotd))}</p>
@@ -639,18 +648,18 @@ function viewHome(){
     ${newsTeaser()}
     <div class="sechead"><h2>Dogs looking for homes</h2><span>${all.length} dog${all.length===1?'':'s'}</span></div>
     <input class="search" id="q" type="search" placeholder="Search by name or breed" value="${esc(query)}">
-    <div class="chips">${FILTERS.map(([k,l])=>`<button class="chip ${k==='favs'?'fav':''} ${filters.has(k)?'on':''}" data-f="${k}">${k==='favs'&&FAVS.size?l+' ('+FAVS.size+')':l}</button>`).join('')}</div>
+    <div class="chips">${FILTERS.map(([k,l,,i])=>`<button class="chip ${k==='favs'?'fav':''} ${filters.has(k)?'on':''}" data-f="${k}">${i?ic(i)+' ':''}${k==='favs'&&FAVS.size?l+' ('+FAVS.size+')':l}</button>`).join('')}</div>
     <div id="gridwrap"></div>`;
   renderGrid();
   $('#q').oninput = e => { query=e.target.value; renderGrid(); };
   document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{ favNotes=[]; viewHome(); });
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); renderGrid(); });
 }
-function gw(label,v){ if(!v) return ''; if(/older/i.test(v)) return `<span class="y">✓ ${esc(label.replace(/kids/,'older kids'))}</span>`; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?'✓':/^no/i.test(v)?'✕':'?'; const txt = yes(v)?label:/^no/i.test(v)?'Not '+label.charAt(0).toLowerCase()+label.slice(1):`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
+function gw(label,v){ if(!v) return ''; if(/older/i.test(v)) return `<span class="y">${ic('check')} ${esc(label.replace(/kids/,'older kids'))}</span>`; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?ic('check'):/^no/i.test(v)?ic('close'):ic('info'); const txt = yes(v)?label:/^no/i.test(v)?'Not '+label.charAt(0).toLowerCase()+label.slice(1):`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
 function viewDog(id){
   const d = (DATA.dogs||[]).find(x=>String(x.id)===id);
   if(!d || /adopted|hidden/i.test(d.status||'')){
-    $('#app').innerHTML = `<a class="back" href="#/">‹ All dogs</a><div class="box" style="text-align:center"><div style="font-size:3rem">🏡</div><h2>${d?esc(d.name)+' found a home!':'This pup isn’t listed anymore'}</h2><p>${d?'Great news — they’ve been adopted.':'They may have been adopted.'} Lots of other dogs are still waiting to meet you.</p><a class="btn pri" href="#/">See available dogs</a></div>`; return;
+    $('#app').innerHTML = `<a class="back" href="#/">‹ All dogs</a><div class="box" style="text-align:center"><div class="big">${ic('home')}</div><h2>${d?esc(d.name)+' found a home!':'This pup isn’t listed anymore'}</h2><p>${d?'Great news — they’ve been adopted.':'They may have been adopted.'} Lots of other dogs are still waiting to meet you.</p><a class="btn pri" href="#/">See available dogs</a></div>`; return;
   }
   const ph = (d.photos||[]).length?d.photos:[''];
   const pending = /pending/i.test(d.status);
@@ -660,30 +669,30 @@ function viewDog(id){
       ${ph.length>1?`<div class="dots">${ph.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>
     <div>
       <h1>${esc(d.name)}</h1><div class="tag">${esc(d.tagline||'')}</div>
-      ${pending?`<div class="pendnote">🐾 ${esc(d.name)} has an adoption pending. You can still apply in case it falls through.</div>`:''}
-      ${yes(d.urgent)?`<div class="pendnote" style="background:#fdeceb;border-color:#f6c9c3;color:#9b2f22">⏳ ${esc(d.name)} has been waiting longer than most. Could you be the one?</div>`:''}
+      ${pending?`<div class="pendnote">${ic('pets')} ${esc(d.name)} has an adoption pending. You can still apply in case it falls through.</div>`:''}
+      ${yes(d.urgent)?`<div class="pendnote" style="background:#fdeceb;border-color:#f6c9c3;color:#9b2f22">${ic('wait')} ${esc(d.name)} has been waiting longer than most. Could you be the one?</div>`:''}
       <div class="facts">
         ${[['Age',d.age],['Sex',d.sex],['Size',d.size],['Weight',d.weight],['Breed',d.breed],['Where',d.where]].filter(x=>x[1]).map(([k,v])=>`<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}
       </div>
       <div class="gw">${gw('Good with kids',d.kids)}${gw('Good with dogs',d.dogs)}${gw('Good with cats',d.cats)}</div>
-      ${(d.tags||[]).length||yes(d.fosterToAdopt)?`<div class="tags">${yes(d.fosterToAdopt)?'<span class="fta">🏡 Foster-to-adopt available</span>':''}${(d.tags||[]).filter(t=>!/foster.to.adopt|good with (kids|children|dogs|cats)|^no (kids|children|dogs|cats)/i.test(t)).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
+      ${(d.tags||[]).length||yes(d.fosterToAdopt)?`<div class="tags">${yes(d.fosterToAdopt)?`<span class="fta">${ic('house')} Foster-to-adopt available</span>`:''}${(d.tags||[]).filter(t=>!/foster.to.adopt|good with (kids|children|dogs|cats)|^no (kids|children|dogs|cats)/i.test(t)).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
       <div class="story">${esc(d.story||'')}</div>
       ${d.fee?`<p><b>Adoption fee:</b> ${esc(d.fee)}</p>`:''}
       ${flightBox(d)}
       <div class="alt"><h3>Can’t adopt right now?</h3><p>Fostering ${esc(d.name)} for a few weeks gets them out of the kennel and closer to a family. You can also share ${esc(d.name)} with friends.</p>
-        <button class="btn sec" id="foster" style="background:#fff">🏡 Foster ${esc(d.name)}</button></div>
-      <button class="linkbtn" id="ask">💬 Have a question about ${esc(d.name)}?</button>
+        <button class="btn sec" id="foster" style="background:#fff">${ic('house')} Foster ${esc(d.name)}</button></div>
+      <button class="linkbtn" id="ask">${ic('chat')} Have a question about ${esc(d.name)}?</button>
       <div class="actions stickm">
-        <a class="btn pri" id="apply" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">🐾 Apply to adopt ${esc(d.name.length>12?'':d.name)}</a>
-        <button class="btn sec ico ${isFav(d.id)?'saved':''}" id="pfav" aria-label="Save to favorites"><span class="i">${isFav(d.id)?'♥':'♡'}</span><span class="l">${isFav(d.id)?' Saved':' Save'}</span></button>
-        <button class="btn sec ico" id="share" aria-label="Share"><span class="i">⤴</span><span class="l"> Share</span></button>
+        <a class="btn pri" id="apply" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">${ic('pets')} Apply to adopt ${esc(d.name.length>12?'':d.name)}</a>
+        <button class="btn sec ico ${isFav(d.id)?'saved':''}" id="pfav" aria-label="Save to favorites"><span class="i">${ic(isFav(d.id)?'heartf':'heart')}</span><span class="l">${isFav(d.id)?' Saved':' Save'}</span></button>
+        <button class="btn sec ico" id="share" aria-label="Share"><span class="i">${ic('share')}</span><span class="l"> Share</span></button>
       </div>
     </div>
   </div>`;
   const s=$('#slides'); if(s&&ph.length>1) s.onscroll=()=>{ const i=Math.round(s.scrollLeft/s.clientWidth); document.querySelectorAll('.dots i').forEach((x,j)=>x.classList.toggle('on',i===j)); };
   $('#ask').onclick=()=>openForm(d,'question');
   $('#foster').onclick=()=>openForm(d,'foster');
-  $('#pfav').onclick=()=>{ toggleFav(d.id); const on=isFav(d.id), b=$('#pfav'); b.classList.toggle('saved',on); b.querySelector('.i').textContent=on?'♥':'♡'; b.querySelector('.l').textContent=on?' Saved':' Save'; b.classList.remove('pop'); void b.offsetWidth; if(on) b.classList.add('pop'); };
+  $('#pfav').onclick=()=>{ toggleFav(d.id); const on=isFav(d.id), b=$('#pfav'); b.classList.toggle('saved',on); b.querySelector('.i').innerHTML=ic(on?'heartf':'heart'); b.querySelector('.l').textContent=on?' Saved':' Save'; b.classList.remove('pop'); void b.offsetWidth; if(on) b.classList.add('pop'); };
   $('#share').onclick=()=>openShare(d);
 }
 function ics(e){
@@ -701,10 +710,10 @@ function viewEvents(){
     const map = e.address||e.place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.place,e.address].filter(Boolean).join(', '))}`:'';
     return `<div class="ev"><div class="d"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b><span>${DOW[dt.getDay()]}</span></div>
     <div><h3>${esc(e.title)}</h3><div class="when">${n===0?'Today · ':n===1?'Tomorrow · ':''}${e.start?fmtTime(e.start)+(e.end?' – '+fmtTime(e.end):''):''}</div>
-    <div class="where">📍 ${esc([e.place,e.address&&e.address!==e.place?e.address:''].filter(Boolean).join(' · '))}</div>
+    <div class="where">${ic('place')} ${esc([e.place,e.address&&e.address!==e.place?e.address:''].filter(Boolean).join(' · '))}</div>
     ${e.details?`<p>${esc(e.details)}</p>`:''}
     <div class="actions">${map?`<a class="btn sec" href="${map}" target="_blank" rel="noopener">Map</a>`:''}<button class="btn ghost" data-ics="${i}">Add to calendar</button>${safeUrl(e.link)?`<a class="btn ghost" href="${esc(safeUrl(e.link))}" target="_blank" rel="noopener">More info</a>`:''}</div></div></div>`;}).join('') ||
-    `<div class="box" style="text-align:center"><div style="font-size:2.5rem">📅</div><p><b>No events are scheduled right now.</b><br>Check back soon, or follow us on <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> for announcements. You can also meet dogs by appointment.</p></div>`}</div>`;
+    `<div class="box" style="text-align:center"><div class="big">${ic('event')}</div><p><b>No events are scheduled right now.</b><br>Check back soon, or follow us on <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> for announcements. You can also meet dogs by appointment.</p></div>`}</div>`;
   document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>ics(ev[+b.dataset.ics]));
 }
 function viewAdopt(){
@@ -719,10 +728,10 @@ function viewAdopt(){
   <div class="box"><b>Adoption fees</b>
     <table class="feetable"><tr><td>Puppy</td><td>$300</td></tr><tr><td>Adult dog</td><td>$200</td></tr><tr><td>Purebred puppy / adult</td><td>$1,000 / $500</td></tr></table>
     <b>Every adoption includes</b> spay or neuter, microchip (free registration), Hawaiʻi County license (free, mailed to you), and up-to-date flea, tick and heartworm prevention.</div>
-  <div class="box"><b>✈️ Off-island adoptions</b>
+  <div class="box"><b>${ic('flight')} Off-island adoptions</b>
     <table class="feetable"><tr><td>Inter-island, 5–30 lbs</td><td>$250</td></tr><tr><td>Inter-island, larger dogs</td><td>$350</td></tr><tr><td>Mainland US</td><td>$350</td></tr></table>
     Inter-island flights also need the crate returned. Mainland flights don’t include boarding if there’s a layover.</div>
-  <div class="alt"><h3>🏡 Can’t adopt right now?</h3><p>Foster a dog for 30 days (renewable). It frees a kennel so we can rescue another dog, and many fosters end up adopting. Tap “Foster” on any dog’s page.</p></div>
+  <div class="alt"><h3>Can’t adopt right now?</h3><p>Foster a dog for 30 days (renewable). It frees a kennel so we can rescue another dog, and many fosters end up adopting. Tap “Foster” on any dog’s page.</p></div>
   <div class="box"><b>Questions?</b><p style="margin:6px 0 0">Call <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> (${esc(CONFIG.HOURS)}) or email <a href="mailto:${esc(CONFIG.EMAIL)}">${esc(CONFIG.EMAIL)}</a>.</p></div>`;
 }
 
@@ -732,7 +741,7 @@ function openForm(d, kind){
   const F = kind==='foster';
   const m=$('#modal');
   m.innerHTML=`<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Adoption inquiry">
-    <button class="x" id="mx" aria-label="Close">✕</button>
+    <button class="x" id="mx" aria-label="Close">${ic('close')}</button>
     <h2>${F?'Foster '+esc(d.name)+'?':'Questions about '+esc(d.name)+'?'}</h2><p style="margin:4px 0 0;color:var(--muted)">${F
       ? `Fosters care for a dog at home while they wait for a family. Foster agreements are 30 days and renewable, and the team will call you to talk it over.`
       : `Send a note and the ${esc(CONFIG.ORG_NAME)} team will get back to you. Ready already? <a href="${esc(applyUrl(d))}" target="_blank" rel="noopener">Apply to adopt</a>.`}</p>
@@ -762,7 +771,7 @@ function openForm(d, kind){
       if(!$('#fsub')) return; // closed while sending
     } else { await new Promise(r=>setTimeout(r,600)); ok='demo'; }
     if(ok){
-      $('.sheet').innerHTML=`<div class="ok"><div class="big">🐾</div><h2>Mahalo, ${esc(fd.name.split(' ')[0])}!</h2><p>${F?`Your foster request for ${esc(d.name)} is on its way. The team will call you soon.`:`Your question about ${esc(d.name)} is on its way. Our team will be in touch soon.`}</p>${F?'':`<p><a class="btn sec" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">🐾 Apply to adopt ${esc(d.name)}</a></p>`}${ok==='demo'?'<p style="color:#6b4e00;font-size:.85rem">(Preview mode: nothing was actually sent.)</p>':''}<button class="btn pri" id="mdone">Done</button></div>`;
+      $('.sheet').innerHTML=`<div class="ok"><div class="big">${ic('pets')}</div><h2>Mahalo, ${esc(fd.name.split(' ')[0])}!</h2><p>${F?`Your foster request for ${esc(d.name)} is on its way. The team will call you soon.`:`Your question about ${esc(d.name)} is on its way. Our team will be in touch soon.`}</p>${F?'':`<p><a class="btn sec" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">${ic('pets')} Apply to adopt ${esc(d.name)}</a></p>`}${ok==='demo'?'<p style="color:#6b4e00;font-size:.85rem">(Preview mode: nothing was actually sent.)</p>':''}<button class="btn pri" id="mdone">Done</button></div>`;
       $('#mdone').onclick=close;
     } else {
       const body=encodeURIComponent(`Inquiry about ${d.name}\n\nName: ${fd.name}\nEmail: ${fd.email}\nPhone: ${fd.phone}\nLives in: ${fd.town}\nHome: ${fd.home}\nOther pets: ${fd.pets}\n\n${fd.message}`);
@@ -792,12 +801,13 @@ document.addEventListener('click', e=>{
   e.preventDefault(); e.stopPropagation(); toggleFav(h.dataset.fav);
   if(filters.has('favs') && $('#gridwrap')) renderGrid();
 }, true);
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=ic(e.dataset.icon));
 (async()=>{
   await load();
   checkFavs();
   $('#demo').innerHTML = DATA.sample ? '<div class="demo">Preview with sample dogs. Real dogs appear once the Google Sheet is connected.</div>'
     : DATA.offline ? '<div class="demo">You’re offline. Showing the dogs from your last visit.</div>' : '';
-  $('#foot').innerHTML = `<b>${esc(CONFIG.ORG_NAME)}</b> · Keaʻau, Hawaiʻi<br>📞 <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> · ✉️ <a href="mailto:${esc(CONFIG.EMAIL)}">Email us</a> · ${esc(CONFIG.HOURS)}<br><a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> · <a href="#/cards">Print kennel cards</a>`;
+  $('#foot').innerHTML = `<b>${esc(CONFIG.ORG_NAME)}</b> · Keaʻau, Hawaiʻi<br>${ic('call')} <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> · ${ic('mail')} <a href="mailto:${esc(CONFIG.EMAIL)}">Email us</a> · ${esc(CONFIG.HOURS)}<br><a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> · <a href="#/cards">Print kennel cards</a>`;
   addEventListener('hashchange',()=>route()); route();
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
