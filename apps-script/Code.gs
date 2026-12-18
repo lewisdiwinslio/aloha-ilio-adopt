@@ -7,7 +7,7 @@
  *  - Events and News tabs: the rescue's adoption events and news posts.
  *  - Inquiries tab: every "I'm interested" message from the app, also emailed to the team.
  *  - Every hour it checks for dogs that left ShelterLuv's adoptable list as adopted and posts
- *    "NAME found a home! 🎉" on the News tab.
+ *    "NAME found a home!" on the News tab.
  */
 
 // ===== SETTINGS =====
@@ -217,7 +217,7 @@ function addAdoptedNews_(name, photo) {
     if (rows.some(r => /adopted/i.test(r[1]) && String(r[5]).trim().toLowerCase() === name.toLowerCase()
         && (!(r[0] instanceof Date) || r[0].getTime() > twoWeeks))) return; // already posted
   }
-  news.getRange(last + 1, 1, 1, 6).setValues([[new Date(), 'Adopted', name + ' found a home! 🎉', '', photo || '', name]]);
+  news.getRange(last + 1, 1, 1, 6).setValues([[new Date(), 'Adopted', name + ' found a home!', '', photo || '', name]]);
 }
 function lastFilledRow_(sh) {
   const v = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 3).getValues();

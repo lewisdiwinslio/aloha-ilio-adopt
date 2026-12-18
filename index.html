@@ -392,7 +392,7 @@ async function load(){
   catch(e){ DATA = cached ? Object.assign(cached,{offline:true}) : {dogs:[],events:[],failed:true}; }
 }
 const visibleDogs = () => (DATA.dogs||[]).filter(d => !/adopted|hidden|hold/i.test(d.status||'') && d.name);
-const newsItems = () => (DATA.news||[]).filter(n=>n.title).sort((a,b)=>(yes(b.pin)-yes(a.pin)) || String(b.date||'').localeCompare(String(a.date||'')));
+const newsItems = () => (DATA.news||[]).filter(n=>n.title).map(n=>({...n,title:String(n.title).replace(/\s*🎉\s*$/u,'')})).sort((a,b)=>(yes(b.pin)-yes(a.pin)) || String(b.date||'').localeCompare(String(a.date||'')));
 const KIND_ICON = k => ic(/adopt/i.test(k)?'celebrate':/volunt/i.test(k)?'volunteer':/wish|donat|need/i.test(k)?'gift':'campaign');
 const kindClass = k => /adopt/i.test(k)?'adopted':/volunt/i.test(k)?'volunteer':/wish|donat|need/i.test(k)?'wish':'';
 function niceDate(s){ if(!s) return ''; const n=-daysUntil(s); if(n===0) return 'Today'; if(n===1) return 'Yesterday'; if(n<7&&n>0) return n+' days ago'; const dt=parseDate(s); return `${MON[dt.getMonth()]} ${dt.getDate()}${dt.getFullYear()!==new Date().getFullYear()?', '+dt.getFullYear():''}`; }
