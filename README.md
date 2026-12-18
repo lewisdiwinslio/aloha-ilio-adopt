@@ -59,6 +59,18 @@ email to answer the person directly. Use the *Follow-up* column for notes.
 
 ---
 
+## Features that help dogs get adopted
+- **Apply to adopt** on every dog opens that dog's own ShelterLuv application, already filled in with the dog.
+- **Share** makes a ready-to-post picture of the dog (photo, name, details, QR code) for Facebook, Instagram or texting.
+- **Kennel cards:** tap *Print kennel cards* at the bottom of the app. You get two cards per page, each with a QR code
+  that opens that dog's page. Tape them to kennels at adoption events.
+- **Foster me** on every dog sends a foster request to the office email (marked *Foster* on the Inquiries tab).
+- **Off-island flight costs** show on every dog, based on weight.
+- **Long-stay dogs** (in care 120+ days, or ticked *Waiting longest* on the Spotlight tab) get a tag, their own filter,
+  and the Dog of the Day spotlight every other day.
+
+---
+
 ## One-time setup (about 20 minutes)
 
 ### 1. The Google Sheet

@@ -1,7 +1,7 @@
 // Keeps the app shell working with a weak signal. Dog data is always fetched fresh
 // (the page itself saves the last copy for offline use).
-const CACHE = 'aloha-ilio-shell-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'aloha-ilio-shell-v2';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'lib/qrcode.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

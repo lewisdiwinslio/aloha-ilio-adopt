@@ -7,6 +7,12 @@
 <meta name="description" content="Meet the dogs of Aloha ʻĪlio Rescue on Hawaiʻi Island and find your new best friend.">
 <meta name="theme-color" content="#0f6e6e">
 <link rel="manifest" href="manifest.webmanifest">
+<meta property="og:title" content="Adopt a dog from Aloha ʻĪlio Rescue">
+<meta property="og:description" content="Meet our dogs on Hawaiʻi Island. Tap a pup to see their story and apply to adopt.">
+<meta property="og:image" content="https://lewisdiwinslio.github.io/aloha-ilio-adopt/icons/share.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<script src="lib/qrcode.js" defer></script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -187,6 +193,44 @@ nav.tabs a.on{background:rgba(255,255,255,.18);opacity:1}
 .newsteaser b{display:block;color:var(--teal-d)}
 .newsteaser small{color:var(--muted);font-weight:700}
 .newsteaser .go{margin-left:auto;color:var(--muted);font-size:1.4rem}
+/* adoption helpers */
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tags span{background:var(--teal-l);color:var(--teal-d);border-radius:999px;padding:4px 10px;font-size:.8rem;font-weight:800}
+.tags .fta{background:#fff1cc;color:#6b4e00}
+.fly{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;font-size:.92rem}
+.fly b{color:var(--teal-d)}
+.alt{background:var(--teal-l);border-radius:var(--r);padding:14px 16px;margin:16px 0}
+.alt h3{font-size:1.15rem;color:var(--teal-d);margin-bottom:4px}
+.alt p{margin:0 0 10px}
+.linkbtn{background:none;border:0;color:var(--teal);font-weight:800;text-decoration:underline;padding:6px 0}
+.feetable{width:100%;border-collapse:collapse;margin:8px 0;font-size:.95rem}
+.feetable td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.feetable td:last-child{text-align:right;font-weight:800}
+.shareimg{width:100%;border-radius:16px;box-shadow:var(--shadow);margin:12px 0;background:#eee;min-height:200px}
+.sharebtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sharebtns .btn{padding:11px 10px;font-size:.95rem}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+footer a{color:var(--muted)}
+/* printable kennel cards */
+.cardsbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.kc{background:#fff;border:2px solid var(--teal);border-radius:18px;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 18px;break-inside:avoid;page-break-inside:avoid}
+.kc .kp{aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#eee}
+.kc .kp img{width:100%;height:100%;object-fit:cover}
+.kc h2{font-size:2rem;color:var(--teal-d)}
+.kc .kf{font-weight:800;color:var(--muted);margin:2px 0 6px}
+.kc .kt{font-weight:800;color:var(--coral-d)}
+.kc .kq{display:flex;align-items:center;gap:12px;margin-top:10px}
+.kc .kq svg{width:132px;height:132px;flex:none}
+.kc .kq b{font-family:var(--head);font-size:1.25rem;line-height:1.2;color:var(--ink)}
+.kc .kfoot{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media print{
+  header.top,footer,#demo,nav.tabs,.cardsbar,.back,.hint{display:none!important}
+  body,html{background:#fff}
+  main{padding:0!important}
+  .wrap{max-width:none;padding:0}
+  .kc{height:4.9in;margin:0 0 .2in;box-shadow:none}
+  @page{size:letter;margin:.4in}
+}
 .steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
 .steps li{counter-increment:s;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px 14px 60px;position:relative;margin-bottom:12px}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--coral);color:#fff;font-family:var(--head);font-weight:600;display:grid;place-items:center}
@@ -245,7 +289,12 @@ const CONFIG = {
   PHONE: "808-960-1704",
   WEBSITE: "https://www.alohailiorescue.com",
   // Full adoption application (optional — shown on profiles and "How to adopt")
-  APPLICATION_URL: "https://www.alohailiorescue.com",
+  APPLICATION_URL: "https://new.shelterluv.com/matchme/adopt/AIR/Dog",
+  // Each dog's own ShelterLuv application (dog's ID is added on the end)
+  APPLY_BASE: "https://new.shelterluv.com/matchme/adopt/",
+  // This app's public address, used in share cards and QR codes
+  APP_URL: "https://lewisdiwinslio.github.io/aloha-ilio-adopt/",
+  HOURS: "Mon–Sun, 9am–4pm",
   FACEBOOK: "https://www.facebook.com/alohailiorescue",
   // The rescue's own ShelterLuv adoption page (shown if the dog list can't load)
   ADOPT_PAGE_URL: "https://www.shelterluv.com/matchme/adopt/AIR/Dog",
@@ -269,7 +318,7 @@ const SAMPLE = (()=> {
   const t = new Date(); const d = n => { const x=new Date(t); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
   const dogs = [
     {id:"mochi",name:"Mochi",status:"Available",feature:"yes",sex:"Female",age:"10 months",size:"Small",breed:"Terrier mix",weight:"18 lbs",kids:"Yes",dogs:"Yes",cats:"Not sure",tagline:"Pocket-sized joy with zoomies to match",story:"Mochi came to us as a skinny stray from Puna and has blossomed into the happiest little girl. She loves squeaky toys, belly rubs and curling up on the couch after a beach walk.\n\nShe's crate trained, learning to walk on a leash, and gets along with every dog she meets.",where:"In foster, Hilo",photos:[dogArt('#e9c9a0','#c99a68','#bfe3dd','up',1),dogArt('#e9c9a0','#c99a68','#f6d7b0','up',2)],added:d(-3)},
-    {id:"nalu",name:"Nalu",status:"Available",feature:"yes",sex:"Male",age:"3 years",size:"Large",breed:"Lab / pit mix",weight:"62 lbs",kids:"Yes",dogs:"Yes",cats:"No",tagline:"Gentle giant who loves the ocean",story:"Nalu is the definition of a good boy. He knows sit, down and shake, rides calmly in the car, and would love an active family who'll take him swimming.",where:"At the rescue",photos:[dogArt('#3b3532','#6a5d55','#cfe6f5','floppy',3),dogArt('#3b3532','#6a5d55','#e3f3f1','floppy',4)],added:d(-20)},
+    {id:"nalu",name:"Nalu",status:"Available",feature:"yes",sex:"Male",age:"3 years",size:"Large",breed:"Lab / pit mix",weight:"62 lbs",kids:"Yes",dogs:"Yes",cats:"No",tagline:"Gentle giant who loves the ocean",fosterToAdopt:"yes",tags:["Foster To Adopt Available","House Trained","Crate Trained"],story:"Nalu is the definition of a good boy. He knows sit, down and shake, rides calmly in the car, and would love an active family who'll take him swimming.",where:"At the rescue",photos:[dogArt('#3b3532','#6a5d55','#cfe6f5','floppy',3),dogArt('#3b3532','#6a5d55','#e3f3f1','floppy',4)],added:d(-20)},
     {id:"haupia",name:"Haupia",status:"Available",feature:"",sex:"Female",age:"8 weeks",size:"Medium",breed:"Poi dog puppy",weight:"7 lbs",kids:"Yes",dogs:"Yes",cats:"Yes",tagline:"Sweet as her name",story:"Haupia and her littermates were found under a house in Keaʻau. She's curious, cuddly and ready for a family who can help her grow into a wonderful dog.",where:"In foster, Keaʻau",photos:[dogArt('#fbf3e6','#e9d6b8','#fde2d8','floppy',5)],added:d(-1)},
     {id:"ikaika",name:"Ikaika",status:"Available",feature:"",urgent:"yes",sex:"Male",age:"6 years",size:"Large",breed:"Shepherd mix",weight:"70 lbs",kids:"Older kids",dogs:"Not sure",cats:"No",tagline:"Loyal, steady, and ready for a quiet home",story:"Ikaika has been waiting the longest. He's calm in the house, protective of his people and does best as an only dog. Once he trusts you, he's your shadow.",where:"At the rescue",photos:[dogArt('#8a5a2b','#2e2621','#f3e1c2','up',6)],added:d(-120)},
     {id:"poki",name:"Poki",status:"Adoption pending",feature:"",sex:"Male",age:"1 year",size:"Small",breed:"Chihuahua mix",weight:"9 lbs",kids:"Older kids",dogs:"Yes",cats:"Yes",tagline:"Small dog, big personality",story:"Poki thinks he's a lion. He loves sunbeams, blankets and being carried around like royalty.",where:"In foster, Hilo",photos:[dogArt('#d9a35f','#fff1dc','#e5def5','up',7)],added:d(-14)},
@@ -349,9 +398,132 @@ function dogOfTheDay(){
   const avail = visibleDogs().filter(d=>!/pending/i.test(d.status||''));
   if(!avail.length) return null;
   const feat = avail.filter(d=>yes(d.feature));
-  const pool = (feat.length?feat:avail).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   const t = parseDate(todayStr()); const dayNum = Math.floor((t - new Date(2026,0,1))/864e5);
+  const longStay = avail.filter(d=>yes(d.urgent));
+  // Picks from the sheet win; otherwise the dogs who've waited longest get every other day
+  const pool = (feat.length?feat:(longStay.length && dayNum%2===0 ? longStay : avail)).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   return pool[(dayNum + (hashStr(todayStr())%7)) % pool.length];
+}
+
+/* ---------- adoption helpers ---------- */
+const applyUrl = d => d && d.sl ? CONFIG.APPLY_BASE + encodeURIComponent(d.sl) + '?nid=' + encodeURIComponent(d.id) : CONFIG.APPLICATION_URL;
+const dogUrl = (d, src) => CONFIG.APP_URL + (src ? '?from=' + src : '') + '#/dog/' + encodeURIComponent(d.id);
+const lbs = d => { const m = String(d.weight||'').match(/(\d+(\.\d+)?)/); return m ? +m[1] : 0; };
+function flightBox(d){
+  const w = lbs(d);
+  const inter = !w ? '$250 for dogs up to 30 lbs, $350 for larger dogs' : w <= 30 ? '$250' : '$350';
+  return `<div class="fly">✈️ <b>Not on the Big Island?</b> ${esc(d.name)} can fly to you.<br>
+    Inter-island (Oʻahu, Maui, Kauaʻi…): <b>${inter}</b>${w?'':''} plus crate return.<br>
+    Mainland US: <b>$350</b> (boarding extra if there’s a layover).</div>`;
+}
+function qrSvg(text, size){
+  if (typeof qrcode !== 'function') return '';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 2, t = n + m * 2; let path = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) path += `M${c+m} ${r+m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${size||t}" height="${size||t}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${path}" fill="#111"/></svg>`;
+}
+const waitQr = () => new Promise(res => { let n = 0; (function chk(){ if (typeof qrcode === 'function' || n++ > 40) res(); else setTimeout(chk, 100); })(); });
+
+/* ---------- share card: a ready-to-post picture of the dog ---------- */
+async function photoForCanvas(url){
+  if (!url) return null;
+  const load = src => new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  if (url.startsWith('data:')) return load(url).catch(() => null);
+  if (CONFIG.SCRIPT_URL) {
+    try { const r = await fetch(CONFIG.SCRIPT_URL + '?photo=' + encodeURIComponent(url)); const j = await r.json(); if (j.ok) return await load(j.data); } catch (e) {}
+  }
+  try { const im = await load(url); const c = document.createElement('canvas'); c.width = c.height = 1; c.getContext('2d').drawImage(im, 0, 0); c.toDataURL(); return im; } catch (e) { return null; }
+}
+function wrapLines(ctx, text, maxW, maxLines){
+  const words = String(text || '').split(/\s+/), lines = []; let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, '') + '…'; }
+  return lines;
+}
+async function makeCard(d){
+  const W = 1080, H = 1350, PH = 900;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  x.fillStyle = '#0f6e6e'; x.fillRect(0, 0, W, H);
+  const im = await photoForCanvas((d.photos || [])[0]);
+  if (im) { const s = Math.max(W / im.width, PH / im.height), w = im.width * s, h = im.height * s; x.drawImage(im, (W - w) / 2, (PH - h) / 2.6, w, h); }
+  else { x.fillStyle = '#e3f3f1'; x.fillRect(0, 0, W, PH); x.font = '300px serif'; x.textAlign = 'center'; x.fillText('🐶', W / 2, PH / 2 + 100); x.textAlign = 'left'; }
+  // ribbon
+  x.fillStyle = '#f6b84b'; x.beginPath(); x.roundRect ? x.roundRect(40, 40, 360, 84, 42) : x.rect(40, 40, 360, 84); x.fill();
+  x.fillStyle = '#4a3300'; x.font = '600 46px Fredoka, sans-serif'; x.fillText('Adopt me! 🐾', 72, 98);
+  // text panel
+  x.fillStyle = '#0f6e6e'; x.fillRect(0, PH, W, H - PH);
+  x.fillStyle = '#fff'; x.font = '700 92px Fredoka, sans-serif'; x.fillText('Meet ' + d.name + '!', 56, PH + 110);
+  x.font = '700 38px Nunito, sans-serif'; x.fillStyle = '#cfeeea';
+  x.fillText([d.age, d.sex, d.size, d.weight].filter(Boolean).join('  ·  '), 58, PH + 170);
+  const good = [['kids', d.kids], ['dogs', d.dogs], ['cats', d.cats]].filter(([, v]) => yes(v) || /older/i.test(v || '')).map(([k, v]) => /older/i.test(v) ? 'older kids' : k);
+  x.font = '800 38px Nunito, sans-serif'; x.fillStyle = '#ffd98a';
+  const line2 = d.tagline || (good.length ? 'Good with ' + good.join(', ') : '');
+  wrapLines(x, line2, 700, 2).forEach((l, i) => x.fillText(l, 58, PH + 232 + i * 48));
+  x.font = '700 32px Nunito, sans-serif'; x.fillStyle = '#ffffff';
+  x.fillText(CONFIG.ORG_NAME + ' · Hawaiʻi Island', 58, H - 56);
+  // QR to this dog
+  await waitQr();
+  if (typeof qrcode === 'function') {
+    const q = qrcode(0, 'M'); q.addData(dogUrl(d, 'card')); q.make();
+    const n = q.getModuleCount(), box = 230, cell = Math.floor((box - 24) / n), size = cell * n, ox = W - box - 40, oy = H - box - 40;
+    x.fillStyle = '#fff'; x.fillRect(ox, oy, box, box);
+    x.fillStyle = '#111'; const off = (box - size) / 2;
+    for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (q.isDark(r, cc)) x.fillRect(ox + off + cc * cell, oy + off + r * cell, cell, cell);
+    x.fillStyle = '#cfeeea'; x.font = '700 26px Nunito, sans-serif'; x.textAlign = 'center'; x.fillText('Scan to apply', ox + box / 2, oy - 14); x.textAlign = 'left';
+  }
+  return c;
+}
+async function openShare(d){
+  const m = $('#modal'), url = dogUrl(d, 'share');
+  const text = `Meet ${d.name}! ${d.tagline || [d.age, d.sex].filter(Boolean).join(', ')} — looking for a home with ${CONFIG.ORG_NAME}.`;
+  m.innerHTML = `<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Share ${esc(d.name)}">
+    <button class="x" id="mx" aria-label="Close">✕</button><h2>Share ${esc(d.name)}</h2>
+    <p style="margin:4px 0 0;color:var(--muted)">Every share helps ${esc(d.name)} find a family.</p>
+    <img class="shareimg" id="simg" alt="Share picture of ${esc(d.name)}">
+    <div class="sharebtns">
+      <button class="btn pri" id="sgo">📤 Share picture</button>
+      <button class="btn sec" id="ssave">⬇️ Save picture</button>
+      <a class="btn sec" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}">Facebook</a>
+      <button class="btn sec" id="scopy">🔗 Copy link</button>
+    </div>
+    <p class="hint">For Instagram, save the picture and post it from your photos.</p></div></div>`;
+  const close = () => { m.innerHTML = ''; };
+  $('#mx').onclick = close; $('#mbg').onclick = e => { if (e.target.id === 'mbg') close(); };
+  $('#scopy').onclick = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); $('#scopy').textContent = '✓ Copied'; } catch (e) { prompt('Copy this:', text + ' ' + url); } };
+  let blob = null; const fname = 'Adopt-' + d.name.replace(/[^\w]+/g, '-') + '.png';
+  try { const c = await makeCard(d); $('#simg').src = c.toDataURL('image/png'); blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) { $('#simg').remove(); }
+  $('#ssave').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); };
+  $('#sgo').onclick = async () => {
+    const file = blob ? new File([blob], fname, { type: 'image/png' }) : null;
+    try {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'Meet ' + d.name, text: text + ' ' + url });
+      else if (navigator.share) await navigator.share({ title: 'Meet ' + d.name, text, url });
+      else { await navigator.clipboard.writeText(text + ' ' + url); $('#sgo').textContent = '✓ Link copied'; }
+    } catch (e) {}
+  };
+}
+
+/* ---------- printable kennel cards with QR codes (for adoption events) ---------- */
+async function viewCards(){
+  await waitQr();
+  const dogs = visibleDogs().filter(d => !/pending/i.test(d.status || ''));
+  const goodTxt = d => [['kids', d.kids], ['dogs', d.dogs], ['cats', d.cats]].filter(([, v]) => yes(v) || /older/i.test(v || '')).map(([k, v]) => /older/i.test(v) ? 'older kids' : k).join(', ');
+  $('#app').innerHTML = `<a class="back" href="#/">‹ All dogs</a>
+  <div class="cardsbar"><h2 style="flex:1">Kennel cards</h2><button class="btn pri" onclick="print()">🖨️ Print</button></div>
+  <p class="hint" style="margin-top:-6px">Two cards per page. Tape one to each kennel at adoption events: people scan the code to see the dog and apply on the spot.</p>
+  ${dogs.map(d => `<div class="kc">
+    <div class="kp"><img src="${esc((d.photos || [])[0] || '')}" alt=""></div>
+    <div><h2>Hi, I’m ${esc(d.name)}!</h2>
+      <div class="kf">${[d.age, d.sex, d.size, d.weight].filter(Boolean).map(esc).join(' · ')}</div>
+      ${d.tagline ? `<div class="kt">${esc(d.tagline)}</div>` : ''}
+      ${goodTxt(d) ? `<div>✓ Good with ${esc(goodTxt(d))}</div>` : ''}
+      ${yes(d.fosterToAdopt) ? '<div>🏡 Foster-to-adopt available</div>' : ''}
+      <div class="kq">${qrSvg(dogUrl(d, 'kennel'))}<b>Scan me to see my story & apply to adopt!</b></div></div>
+    <div class="kfoot"><span>${esc(CONFIG.ORG_NAME)}</span><span>${esc(CONFIG.PHONE)} · ${esc(CONFIG.EMAIL)}</span></div>
+  </div>`).join('') || '<div class="box">No dogs to print yet.</div>'}`;
 }
 
 /* ---------- views ---------- */
@@ -392,6 +564,7 @@ function checkFavs(){
 }
 const FILTERS = [
   ['favs','♥ My favorites',d=>isFav(d.id)],
+  ['wait','⏳ Waiting longest',d=>yes(d.urgent)],
   ['puppy','Puppies',isPuppy],['senior','Seniors',isSenior],
   ['small','Small',d=>/small/i.test(d.size)],['medium','Medium',d=>/medium/i.test(d.size)],['large','Large',d=>/large|x-?large/i.test(d.size)],
   ['kids','Good with kids',d=>/^(y|yes|older)/i.test(d.kids||'')],['dogs','Good with dogs',d=>yes(d.dogs)],['cats','Good with cats',d=>yes(d.cats)],
@@ -430,14 +603,14 @@ function viewHome(){
     <div class="sechead"><h2>Dogs looking for homes</h2><span>${all.length} dog${all.length===1?'':'s'}</span></div>
     <input class="search" id="q" type="search" placeholder="Search by name or breed" value="${esc(query)}">
     <div class="chips">${FILTERS.map(([k,l])=>`<button class="chip ${k==='favs'?'fav':''} ${filters.has(k)?'on':''}" data-f="${k}">${k==='favs'&&FAVS.size?l+' ('+FAVS.size+')':l}</button>`).join('')}</div>
-    ${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn pri" id="askfavs">💌 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
+    ${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Apply from each dog’s page, or ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn sec" id="askfavs">💬 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
     <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${(DATA.failed||(!DATA.sample&&!all.length))?`${DATA.failed?'Couldn’t load the dogs right now.':'Our dog list is updating.'} You can see all our adoptable dogs on our adoption page.<div class="actions" style="justify-content:center"><a class="btn pri" href="${esc(CONFIG.ADOPT_PAGE_URL)}" target="_blank" rel="noopener">See adoptable dogs</a></div>`:filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
-  const af=$('#askfavs'); if(af) af.onclick=()=>openForm(list.length===1?list[0]:{id:'',name:joinNames(list.map(d=>d.name)),many:true});
+  const af=$('#askfavs'); if(af) af.onclick=()=>openForm(list.length===1?list[0]:{id:'',name:joinNames(list.map(d=>d.name)),many:true},'question');
   $('#q').oninput = e => { query=e.target.value; const pos=e.target.selectionStart; viewHome(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); };
   document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{ favNotes=[]; viewHome(); });
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); viewHome(); });
 }
-function gw(label,v){ if(!v) return ''; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?'✓':/^no/i.test(v)?'✕':'?'; const txt = yes(v)||/^no/i.test(v)?label:`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
+function gw(label,v){ if(!v) return ''; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?'✓':/^no/i.test(v)?'✕':'?'; const txt = yes(v)?label:/^no/i.test(v)?'Not '+label.charAt(0).toLowerCase()+label.slice(1):`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
 function viewDog(id){
   const d = (DATA.dogs||[]).find(x=>String(x.id)===id);
   if(!d || /adopted|hidden/i.test(d.status||'')){
@@ -451,25 +624,31 @@ function viewDog(id){
       ${ph.length>1?`<div class="dots">${ph.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}</div>
     <div>
       <h1>${esc(d.name)}</h1><div class="tag">${esc(d.tagline||'')}</div>
-      ${pending?`<div class="pendnote">🐾 ${esc(d.name)} has an adoption pending. You can still send an inquiry in case it falls through.</div>`:''}
+      ${pending?`<div class="pendnote">🐾 ${esc(d.name)} has an adoption pending. You can still apply in case it falls through.</div>`:''}
+      ${yes(d.urgent)?`<div class="pendnote" style="background:#fdeceb;border-color:#f6c9c3;color:#9b2f22">⏳ ${esc(d.name)} has been waiting longer than most. Could you be the one?</div>`:''}
       <div class="facts">
         ${[['Age',d.age],['Sex',d.sex],['Size',d.size],['Weight',d.weight],['Breed',d.breed],['Where',d.where]].filter(x=>x[1]).map(([k,v])=>`<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`).join('')}
       </div>
       <div class="gw">${gw('Good with kids',d.kids)}${gw('Good with dogs',d.dogs)}${gw('Good with cats',d.cats)}</div>
+      ${(d.tags||[]).length||yes(d.fosterToAdopt)?`<div class="tags">${yes(d.fosterToAdopt)?'<span class="fta">🏡 Foster-to-adopt available</span>':''}${(d.tags||[]).filter(t=>!/foster.to.adopt|good with (kids|children|dogs|cats)|^no (kids|children|dogs|cats)/i.test(t)).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}
       <div class="story">${esc(d.story||'')}</div>
       ${d.fee?`<p><b>Adoption fee:</b> ${esc(d.fee)}</p>`:''}
+      ${flightBox(d)}
+      <div class="alt"><h3>Can’t adopt right now?</h3><p>Fostering ${esc(d.name)} for a few weeks gets them out of the kennel and closer to a family. You can also share ${esc(d.name)} with friends.</p>
+        <button class="btn sec" id="foster" style="background:#fff">🏡 Foster ${esc(d.name)}</button></div>
+      <button class="linkbtn" id="ask">💬 Have a question about ${esc(d.name)}?</button>
       <div class="actions stickm">
-        <button class="btn pri" id="ask">💌 I’m interested</button>
+        <a class="btn pri" id="apply" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">🐾 Apply to adopt ${esc(d.name.length>12?'':d.name)}</a>
         <button class="btn sec ico ${isFav(d.id)?'saved':''}" id="pfav" aria-label="Save to favorites"><span class="i">${isFav(d.id)?'♥':'♡'}</span><span class="l">${isFav(d.id)?' Saved':' Save'}</span></button>
         <button class="btn sec ico" id="share" aria-label="Share"><span class="i">⤴</span><span class="l"> Share</span></button>
       </div>
     </div>
   </div>`;
   const s=$('#slides'); if(s&&ph.length>1) s.onscroll=()=>{ const i=Math.round(s.scrollLeft/s.clientWidth); document.querySelectorAll('.dots i').forEach((x,j)=>x.classList.toggle('on',i===j)); };
-  $('#ask').onclick=()=>openForm(d);
+  $('#ask').onclick=()=>openForm(d,'question');
+  $('#foster').onclick=()=>openForm(d,'foster');
   $('#pfav').onclick=()=>{ toggleFav(d.id); const on=isFav(d.id), b=$('#pfav'); b.classList.toggle('saved',on); b.querySelector('.i').textContent=on?'♥':'♡'; b.querySelector('.l').textContent=on?' Saved':' Save'; b.classList.remove('pop'); void b.offsetWidth; if(on) b.classList.add('pop'); };
-  $('#share').onclick=async()=>{ const url=location.href; const data={title:`Meet ${d.name} from ${CONFIG.ORG_NAME}`,text:`${d.name} is looking for a home! ${d.tagline||''}`,url};
-    if(navigator.share){ try{ await navigator.share(data);}catch(e){} } else { try{ await navigator.clipboard.writeText(url); $('#share').querySelector('.l').textContent=' Copied!'; }catch(e){ prompt('Copy this link:',url);} } };
+  $('#share').onclick=()=>openShare(d);
 }
 function ics(e){
   const st=parseTime(e.start)||[10,0], en=parseTime(e.end)||[st[0]+2,st[1]];
@@ -495,21 +674,32 @@ function viewEvents(){
 function viewAdopt(){
   $('#app').innerHTML = `<div class="sechead"><h2>How to adopt</h2></div>
   <ol class="steps">
-    <li><b>Find a dog you love.</b> Browse the dogs here and tap “I’m interested” on any profile.</li>
-    <li><b>We’ll get in touch.</b> Our team will reach out to answer questions and learn about your home.</li>
-    <li><b>Meet your match.</b> Visit at an adoption event or by appointment, and introduce your family and other pets.</li>
-    <li><b>Welcome home!</b> Finish the application and adoption, then start your new life together.</li>
+    <li><b>Find your dog</b> and tap <b>Apply to adopt</b> on their page. The application takes about 10 minutes.</li>
+    <li><b>We’ll contact you</b> after reviewing your application.</li>
+    <li><b>Meet your match.</b> Once you’re approved, we set up a meet-and-greet by appointment.</li>
+    <li><b>Welcome home!</b> You’ll get a link to pay the adoption fee online. Staff can help if the link doesn’t work for you.</li>
   </ol>
-  ${CONFIG.APPLICATION_URL?`<div class="box"><b>Ready now?</b> You can fill out the full adoption application on our website.<div class="actions"><a class="btn pri" href="${esc(CONFIG.APPLICATION_URL)}" target="_blank" rel="noopener">Adoption application</a></div></div>`:''}
-  <div class="box"><b>Questions?</b><p style="margin:6px 0 0">Email <a href="mailto:${esc(CONFIG.EMAIL)}">${esc(CONFIG.EMAIL)}</a>${CONFIG.PHONE?` or call <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a>`:''}.<br>Dogs can be shipped off-island too.</p></div>`;
+  <div class="actions" style="margin:0 0 6px"><a class="btn pri" href="#/">See the dogs</a><a class="btn sec" href="${esc(CONFIG.APPLICATION_URL)}" target="_blank" rel="noopener">General application</a></div>
+  <div class="box"><b>Adoption fees</b>
+    <table class="feetable"><tr><td>Puppy</td><td>$300</td></tr><tr><td>Adult dog</td><td>$200</td></tr><tr><td>Purebred puppy / adult</td><td>$1,000 / $500</td></tr></table>
+    <b>Every adoption includes</b> spay or neuter, microchip (free registration), Hawaiʻi County license (free, mailed to you), and up-to-date flea, tick and heartworm prevention.</div>
+  <div class="box"><b>✈️ Off-island adoptions</b>
+    <table class="feetable"><tr><td>Inter-island, 5–30 lbs</td><td>$250</td></tr><tr><td>Inter-island, larger dogs</td><td>$350</td></tr><tr><td>Mainland US</td><td>$350</td></tr></table>
+    Inter-island flights also need the crate returned. Mainland flights don’t include boarding if there’s a layover.</div>
+  <div class="alt"><h3>🏡 Can’t adopt right now?</h3><p>Foster a dog for 30 days (renewable). It frees a kennel so we can rescue another dog, and many fosters end up adopting. Tap “Foster” on any dog’s page.</p></div>
+  <div class="box"><b>Questions?</b><p style="margin:6px 0 0">Call <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> (${esc(CONFIG.HOURS)}) or email <a href="mailto:${esc(CONFIG.EMAIL)}">${esc(CONFIG.EMAIL)}</a>.</p></div>`;
 }
 
 /* ---------- inquiry form ---------- */
-function openForm(d){
+function openForm(d, kind){
+  kind = kind==='foster' ? 'foster' : 'question';
+  const F = kind==='foster';
   const m=$('#modal');
   m.innerHTML=`<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Adoption inquiry">
     <button class="x" id="mx" aria-label="Close">✕</button>
-    <h2>Interested in ${esc(d.name)}?</h2><p style="margin:4px 0 0;color:var(--muted)">Send a quick note and the ${esc(CONFIG.ORG_NAME)} team will contact you.</p>
+    <h2>${F?'Foster '+esc(d.name)+'?':'Questions about '+esc(d.name)+'?'}</h2><p style="margin:4px 0 0;color:var(--muted)">${F
+      ? `Fosters care for a dog at home while they wait for a family. Foster agreements are 30 days and renewable, and the team will call you to talk it over.`
+      : `Send a note and the ${esc(CONFIG.ORG_NAME)} team will get back to you. Ready already? <a href="${esc(applyUrl(d))}" target="_blank" rel="noopener">Apply to adopt</a>.`}</p>
     <form id="inq">
       <input class="hp" name="website" tabindex="-1" autocomplete="off">
       <div class="f"><label for="nm">Your name</label><input id="nm" name="name" required autocomplete="name"></div>
@@ -518,9 +708,9 @@ function openForm(d){
       <div class="row2"><div class="f"><label for="tw">Where do you live?</label><input id="tw" name="town" placeholder="e.g. Hilo, Kona, Oʻahu"></div>
       <div class="f"><label for="hm">Home</label><select id="hm" name="home"><option value="">Choose…</option><option>House, own</option><option>House, rent</option><option>Apartment / condo</option><option>Other</option></select></div></div>
       <div class="f"><label for="pt">Other pets at home?</label><input id="pt" name="pets" placeholder="e.g. 1 dog, 2 cats"></div>
-      <div class="f"><label for="ms">Tell us about you and why ${d.many?'these dogs':esc(d.name)}</label><textarea id="ms" name="message" rows="4"></textarea></div>
+      <div class="f"><label for="ms">${F?'Tell us about your home and schedule':'Your question'}</label><textarea id="ms" name="message" rows="4"></textarea></div>
       <p class="err" id="ferr" hidden></p>
-      <button class="btn pri" style="width:100%" id="fsub">Send inquiry</button>
+      <button class="btn pri" style="width:100%" id="fsub">${F?'Send foster request':'Send question'}</button>
     </form></div></div>`;
   const close=()=>{ m.innerHTML=''; };
   $('#mx').onclick=close; $('#mbg').onclick=e=>{ if(e.target.id==='mbg') close(); };
@@ -528,18 +718,18 @@ function openForm(d){
     e.preventDefault();
     const fd=Object.fromEntries(new FormData(e.target).entries());
     if(fd.website) return close(); // bot
-    const payload={...fd, dogId:d.id, dogName:d.name, page:location.href, sentAt:new Date().toISOString()};
+    const payload={...fd, kind, dogId:d.id, dogName:d.name, page:location.href, sentAt:new Date().toISOString()};
     $('#fsub').disabled=true; $('#fsub').textContent='Sending…';
     let ok=false;
     if(CONFIG.SCRIPT_URL){
       try{ const r=await fetch(CONFIG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}); const j=await r.json(); ok=!!j.ok; }catch(err){ ok=false; }
     } else { await new Promise(r=>setTimeout(r,600)); ok='demo'; }
     if(ok){
-      $('.sheet').innerHTML=`<div class="ok"><div class="big">🐾</div><h2>Mahalo, ${esc(fd.name.split(' ')[0])}!</h2><p>Your inquiry about ${esc(d.name)} is on its way. Our team will be in touch soon.</p>${ok==='demo'?'<p style="color:#6b4e00;font-size:.85rem">(Preview mode: nothing was actually sent.)</p>':''}<button class="btn pri" id="mdone">Done</button></div>`;
+      $('.sheet').innerHTML=`<div class="ok"><div class="big">🐾</div><h2>Mahalo, ${esc(fd.name.split(' ')[0])}!</h2><p>${F?`Your foster request for ${esc(d.name)} is on its way. The team will call you soon.`:`Your question about ${esc(d.name)} is on its way. Our team will be in touch soon.`}</p>${F?'':`<p><a class="btn sec" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">🐾 Apply to adopt ${esc(d.name)}</a></p>`}${ok==='demo'?'<p style="color:#6b4e00;font-size:.85rem">(Preview mode: nothing was actually sent.)</p>':''}<button class="btn pri" id="mdone">Done</button></div>`;
       $('#mdone').onclick=close;
     } else {
       const body=encodeURIComponent(`Inquiry about ${d.name}\n\nName: ${fd.name}\nEmail: ${fd.email}\nPhone: ${fd.phone}\nLives in: ${fd.town}\nHome: ${fd.home}\nOther pets: ${fd.pets}\n\n${fd.message}`);
-      $('#ferr').hidden=false; $('#ferr').innerHTML=`Sorry, that didn’t go through. <a href="mailto:${esc(CONFIG.EMAIL)}?subject=${encodeURIComponent('Adoption inquiry: '+d.name)}&body=${body}">Send it by email instead</a>.`;
+      $('#ferr').hidden=false; $('#ferr').innerHTML=`Sorry, that didn’t go through. <a href="mailto:${esc(CONFIG.EMAIL)}?subject=${encodeURIComponent((F?'Foster inquiry: ':'Question about ')+d.name)}&body=${body}">Send it by email instead</a>.`;
       $('#fsub').disabled=false; $('#fsub').textContent='Try again';
     }
   };
@@ -552,6 +742,7 @@ function route(){
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
   $('#modal').innerHTML='';
   if(h.startsWith('/dog/')) viewDog(decodeURIComponent(h.slice(5)));
+  else if(h.startsWith('/cards')) viewCards();
   else if(tab==='news') viewNews();
   else if(tab==='events') viewEvents();
   else if(tab==='adopt') viewAdopt();
@@ -569,7 +760,7 @@ document.addEventListener('click', e=>{
   checkFavs();
   $('#demo').innerHTML = DATA.sample ? '<div class="demo">Preview with sample dogs. Real dogs appear once the Google Sheet is connected.</div>'
     : DATA.offline ? '<div class="demo">You’re offline. Showing the dogs from your last visit.</div>' : '';
-  $('#foot').innerHTML = `${esc(CONFIG.ORG_NAME)} · Keaʻau, Hawaiʻi · <a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a>`;
+  $('#foot').innerHTML = `<b>${esc(CONFIG.ORG_NAME)}</b> · Keaʻau, Hawaiʻi<br>📞 <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> · ✉️ <a href="mailto:${esc(CONFIG.EMAIL)}">Email us</a> · ${esc(CONFIG.HOURS)}<br><a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> · <a href="#/cards">Print kennel cards</a>`;
   addEventListener('hashchange',route); route();
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

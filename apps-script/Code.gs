@@ -100,11 +100,13 @@ function slDogs_() {
   return out;
 }
 function mapDog_(a) {
-  const attrs = (a.Attributes || []).map(x => String(x.AttributeName || x.Name || x).toLowerCase());
+  const attrList = (a.Attributes || []).filter(x => !x || x.Publish === undefined || !/^no$/i.test(String(x.Publish)))
+    .map(x => String((x && (x.AttributeName || x.Name)) || x).trim()).filter(Boolean);
+  const attrs = attrList.map(x => x.toLowerCase());
   const gw = what => {
     const re = what === 'kids' ? '(kids|children)' : what;
     if (attrs.some(s => new RegExp('(no|not good with|not ok with) ' + re).test(s))) return 'No';
-    if (what === 'kids' && attrs.some(s => /(older|teen|\d+\+).*(kids|children)|(kids|children).*(older|\d+\+)/.test(s))) return 'Older kids';
+    if (what === 'kids' && attrs.some(s => /(older|teen|\d+\+).*(kids|children)|(kids|children).*(older|over \d+|\d+\+)/.test(s))) return 'Older kids';
     if (attrs.some(s => new RegExp('(good|ok|great) with ' + re).test(s))) return 'Yes';
     return '';
   };
@@ -133,7 +135,9 @@ function mapDog_(a) {
     where: a.InFoster || /foster/i.test(JSON.stringify(a.CurrentLocation || '')) ? 'In foster' : '',
     photos: photos,
     added: intake ? Utilities.formatDate(new Date(intake * 1000), TZ, 'yyyy-MM-dd') : '',
-    intake: intake, tagline: '', feature: '', urgent: ''
+    intake: intake, tagline: '', feature: '', urgent: '',
+    tags: attrList.slice(0, 8),
+    fosterToAdopt: attrs.some(s => /foster.to.adopt/.test(s)) ? 'yes' : ''
   };
 }
 function cleanText_(s) {
@@ -183,7 +187,9 @@ function lastFilledRow_(sh) {
 }
 
 /* ---------- the app reads from here ---------- */
-function doGet() {
+function doGet(e) {
+  const photo = e && e.parameter && e.parameter.photo;
+  if (photo) return photoData_(photo);
   const cache = CacheService.getScriptCache();
   let json = cache.get(CACHE_KEY);
   if (!json) {
@@ -216,7 +222,7 @@ function buildData_() {
     const cutoff = Date.now() / 1000 - LONG_STAY_DAYS * 86400;
     dogs.filter(d => d.intake && d.intake < cutoff).sort((a, b) => a.intake - b.intake).slice(0, 2).forEach(d => d.urgent = 'yes');
   }
-  dogs.forEach(d => { delete d.intake; delete d.slId; });
+  dogs.forEach(d => { delete d.intake; d.sl = d.slId; delete d.slId; });
 
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   const events = rows_(ss.getSheetByName('Events'), EVENT_KEYS).filter(e => e.title && e.date).map(e => {
@@ -252,6 +258,20 @@ function driveLink_(u) {
   return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1200' : u;
 }
 
+/* Share cards: the app draws dog photos onto a picture, which browsers only allow
+   for images served with permission. This returns a dog photo as data, for ShelterLuv
+   and Google photo addresses only. */
+function photoData_(url) {
+  try {
+    const host = (String(url).match(/^https:\/\/([^\/?#]+)/) || [])[1] || '';
+    if (!/(^|\.)(shelterluv\.com|amazonaws\.com|cloudfront\.net|googleusercontent\.com|google\.com)$/i.test(host)) return json_({ ok: false });
+    const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
+    const type = String(r.getHeaders()['Content-Type'] || 'image/jpeg').split(';')[0];
+    if (r.getResponseCode() !== 200 || !/^image\//.test(type) || r.getBlob().getBytes().length > 6e6) return json_({ ok: false });
+    return json_({ ok: true, data: 'data:' + type + ';base64,' + Utilities.base64Encode(r.getBlob().getBytes()) });
+  } catch (err) { return json_({ ok: false }); }
+}
+
 /* ---------- inquiries come in here ---------- */
 function doPost(e) {
   try {
@@ -260,21 +280,24 @@ function doPost(e) {
     if (d.website) return json_({ ok: true }); // spam trap
     if (!d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '')) return json_({ ok: false, error: 'missing' });
 
+    const kind = /foster/i.test(d.kind || '') ? 'Foster' : 'Question';
     const row = [new Date(), clip(d.dogName, 120), clip(d.name), clip(d.email), clip(d.phone, 40), clip(d.town),
-      clip(d.home, 60), clip(d.pets), clip(d.message, 3000), ''];
+      clip(d.home, 60), clip(d.pets), clip(d.message, 3000), '', kind];
     const ss = SpreadsheetApp.getActive();
-    (ss.getSheetByName('Inquiries') || sheet_(ss, 'Inquiries', INQ_HEADERS)).appendRow(row);
+    const ish = ss.getSheetByName('Inquiries') || sheet_(ss, 'Inquiries', INQ_HEADERS);
+    if (!ish.getRange(1, 11).getValue()) ish.getRange(1, 11).setValue('Type').setFontWeight('bold').setBackground('#e3f3f1');
+    ish.appendRow(row);
 
     const link = APP_URL && d.dogId ? APP_URL.replace(/\/?$/, '/') + '#/dog/' + encodeURIComponent(d.dogId) : '';
     const body = [
-      'New adoption inquiry from the app', '',
+      kind === 'Foster' ? 'New FOSTER inquiry from the app' : 'New question from the adoption app', '',
       'Dog: ' + row[1] + (link ? '  (' + link + ')' : ''),
       'Name: ' + row[2], 'Email: ' + row[3], 'Phone: ' + row[4], 'Lives in: ' + row[5],
       'Home: ' + row[6], 'Other pets: ' + row[7], '', 'Message:', row[8], '',
       'Reply to this email to answer them directly. All inquiries are also saved on the Inquiries tab.'
     ].join('\n');
     MailApp.sendEmail({ to: NOTIFY_EMAIL, replyTo: row[3], name: 'Aloha ʻĪlio Adoption App',
-      subject: '🐶 Inquiry about ' + row[1] + ' from ' + row[2], body: body });
+      subject: (kind === 'Foster' ? '🏡 Foster inquiry: ' : '🐶 Question about ') + row[1] + ' from ' + row[2], body: body });
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: 'server' });
