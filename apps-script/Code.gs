@@ -16,6 +16,8 @@ const APP_URL = 'https://lewisdiwinslio.github.io/aloha-ilio-adopt/'; // the app
 const TZ = 'Pacific/Honolulu';
 const AUTO_ADOPTED_NEWS = true; // post "NAME found a home!" automatically
 const LONG_STAY_DAYS = 120;     // dogs in care this long get a "Waiting longest" tag (2 longest at most)
+const MAX_INQUIRIES_PER_PERSON_PER_HOUR = 4;
+const MAX_INQUIRIES_PER_DAY = 60;  // free Gmail can send about 100 emails a day
 // ====================
 
 const SL_BASE = 'https://www.shelterluv.com/api/v1/';
@@ -38,7 +40,27 @@ function onOpen() {
     .addItem('First-time setup', 'setup')
     .addToUi();
 }
-function refreshNow() { CacheService.getScriptCache().remove(CACHE_KEY); }
+function refreshNow() { CacheService.getScriptCache().remove(CACHE_KEY + '_n'); }
+function cachePut_(key, str, ttl) {
+  const size = 24000, n = Math.ceil(str.length / size) || 1, obj = {};
+  for (let i = 0; i < n; i++) obj[key + '_' + i] = str.substr(i * size, size);
+  obj[key + '_n'] = String(n);
+  try { CacheService.getScriptCache().putAll(obj, ttl); } catch (e) {}
+}
+function cacheGet_(key) {
+  const c = CacheService.getScriptCache(), n = Number(c.get(key + '_n'));
+  if (!n) return null;
+  const keys = []; for (let i = 0; i < n; i++) keys.push(key + '_' + i);
+  const got = c.getAll(keys); let out = '';
+  for (const k of keys) { if (got[k] == null) return null; out += got[k]; }
+  return out;
+}
+/** The app's data, from the cache when fresh (15 min), otherwise rebuilt. */
+function getDataJson_() {
+  let json = cacheGet_(CACHE_KEY);
+  if (!json) { json = JSON.stringify(buildData_()); cachePut_(CACHE_KEY, json, 900); }
+  return json;
+}
 function onEdit() { refreshNow(); }
 
 /* ---------- one-time setup ---------- */
@@ -70,6 +92,7 @@ function setup() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'checkAdoptions').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('checkAdoptions').timeBased().everyHours(1).create();
   rememberDogs_(slDogs_());
+  updateSpotlightNames_();
   refreshNow();
 }
 function sheet_(ss, name, headers) {
@@ -116,14 +139,15 @@ function mapDog_(a) {
     age = months < 1 ? 'Under 1 month' : months < 12 ? months + (months === 1 ? ' month' : ' months')
       : Math.floor(months / 12) + (Math.floor(months / 12) === 1 ? ' year' : ' years');
   }
-  const sizeTxt = String(a.Size || a.CurrentSize || '');
+  const sizeTxt = String(a.Size || a.CurrentSize || (String(a.Breed || '').match(/\((x-?large|extra large|large|medium|small|toy)\)/i) || [])[1] || '');
   const size = /x-?large|extra/i.test(sizeTxt) ? 'X-Large' : /large/i.test(sizeTxt) ? 'Large' : /med/i.test(sizeTxt) ? 'Medium' : /small|toy/i.test(sizeTxt) ? 'Small' : sizeTxt;
   const photos = [].concat(a.CoverPhoto ? [a.CoverPhoto] : [], a.Photos || [])
     .map(p => typeof p === 'string' ? p : (p && (p.url || p.Url || p.URL)) || '')
     .filter((p, i, arr) => p && arr.indexOf(p) === i);
   const intake = Number(a.LastIntakeUnixTime) || 0;
   const fee = a.AdoptionFeeGroup && a.AdoptionFeeGroup.Price ? '$' + a.AdoptionFeeGroup.Price : '';
-  const weight = a.CurrentWeightPounds ? Math.round(Number(a.CurrentWeightPounds)) + ' lbs' : '';
+  const w = parseFloat(String(a.CurrentWeightPounds || '').replace(/[^\d.]/g, ''));
+  const weight = w > 0 ? Math.round(w) + ' lbs' : '';
   return {
     id: String(a['Internal-ID'] || a.ID),
     slId: String(a.ID || ''),
@@ -150,8 +174,20 @@ function cleanText_(s) {
 function rememberDogs_(dogs) {
   if (!dogs) return;
   const m = {};
-  dogs.forEach(d => { m[d.id] = [d.name, d.photos[0] || '']; });
-  PropertiesService.getScriptProperties().setProperty('LAST_DOGS', JSON.stringify(m));
+  dogs.forEach(d => { m[d.id] = d.name.slice(0, 40); });
+  try { PropertiesService.getScriptProperties().setProperty('LAST_DOGS', JSON.stringify(m)); }
+  catch (e) { // very large lists: keep the newest 250
+    const ids = Object.keys(m).slice(-250), small = {}; ids.forEach(id => small[id] = m[id]);
+    PropertiesService.getScriptProperties().setProperty('LAST_DOGS', JSON.stringify(small));
+  }
+}
+/* Spotlight tab: a dropdown of the dogs currently listed, so names always match ShelterLuv */
+function updateSpotlightNames_(dogs) {
+  dogs = dogs || slDogs_();
+  const sh = SpreadsheetApp.getActive().getSheetByName('Spotlight');
+  if (!sh || !dogs || !dogs.length) return;
+  const names = dogs.map(d => d.name).filter(Boolean).sort().slice(0, 450);
+  sh.getRange(2, 1, 300).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(names, true).setAllowInvalid(true).build());
 }
 function checkAdoptions() {
   const dogs = slDogs_();
@@ -161,12 +197,15 @@ function checkAdoptions() {
   const now = {};
   dogs.forEach(d => now[d.id] = true);
   Object.keys(prev).filter(id => !now[id]).forEach(id => {
-    let status = '';
-    try { const j = slGet_('animals/' + encodeURIComponent(id)); status = String((j.animal || j).Status || ''); } catch (e) {}
-    if (AUTO_ADOPTED_NEWS && /adopt|in home/i.test(status)) addAdoptedNews_(prev[id][0], prev[id][1]);
+    let status = '', photo = '';
+    try { const j = slGet_('animals/' + encodeURIComponent(id)); const a = j.animal || j; status = String(a.Status || ''); photo = a.CoverPhoto || ((a.Photos || [])[0]) || ''; } catch (e) {}
+    const name = Array.isArray(prev[id]) ? prev[id][0] : prev[id];
+    if (AUTO_ADOPTED_NEWS && name && /adopt|in home/i.test(status)) addAdoptedNews_(name, typeof photo === 'string' ? photo : '');
   });
   rememberDogs_(dogs);
+  updateSpotlightNames_(dogs);
   refreshNow();
+  getDataJson_(); // warm the cache so the next visitor gets a fast answer
 }
 function addAdoptedNews_(name, photo) {
   const ss = SpreadsheetApp.getActive();
@@ -190,13 +229,7 @@ function lastFilledRow_(sh) {
 function doGet(e) {
   const photo = e && e.parameter && e.parameter.photo;
   if (photo) return photoData_(photo);
-  const cache = CacheService.getScriptCache();
-  let json = cache.get(CACHE_KEY);
-  if (!json) {
-    json = JSON.stringify(buildData_());
-    try { cache.put(CACHE_KEY, json, 600); } catch (err) { /* too big to cache; fine */ }
-  }
-  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
+  return ContentService.createTextOutput(getDataJson_()).setMimeType(ContentService.MimeType.JSON);
 }
 
 function buildData_() {
@@ -225,9 +258,9 @@ function buildData_() {
   dogs.forEach(d => { delete d.intake; d.sl = d.slId; delete d.slId; });
 
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
-  const events = rows_(ss.getSheetByName('Events'), EVENT_KEYS).filter(e => e.title && e.date).map(e => {
+  const events = rows_(ss.getSheetByName('Events'), EVENT_KEYS, ['start', 'end']).filter(e => e.title && e.date).map(e => {
     e.date = e.date instanceof Date ? Utilities.formatDate(e.date, TZ, 'yyyy-MM-dd') : String(e.date);
-    ['start', 'end'].forEach(k => { e[k] = e[k] instanceof Date ? Utilities.formatDate(e[k], ss.getSpreadsheetTimeZone(), 'HH:mm') : String(e[k] || ''); });
+    ['start', 'end'].forEach(k => { e[k] = String(e[k] || '').trim(); });
     ['title', 'place', 'address', 'details', 'link'].forEach(k => e[k] = String(e[k] || ''));
     return e;
   }).filter(e => e.date >= today);
@@ -247,11 +280,11 @@ function buildData_() {
   return { dogs: dogs, events: events, news: news, connected: connected, error: error ? 'dogs unavailable' : '', updated: new Date().toISOString() };
 }
 
-function rows_(sh, keys) {
+function rows_(sh, keys, shownKeys) {
   if (!sh || sh.getLastRow() < 2) return [];
-  const v = sh.getDataRange().getValues();
+  const range = sh.getDataRange(), v = range.getValues(), shown = shownKeys ? range.getDisplayValues() : null;
   const hdr = v[0].map(h => keys[String(h).trim().toLowerCase()] || null);
-  return v.slice(1).map(r => { const o = {}; hdr.forEach((k, i) => { if (k) o[k] = r[i]; }); return o; });
+  return v.slice(1).map((r, ri) => { const o = {}; hdr.forEach((k, i) => { if (k) o[k] = shown && shownKeys.indexOf(k) >= 0 ? shown[ri + 1][i] : r[i]; }); return o; });
 }
 function driveLink_(u) {
   const m = String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
@@ -263,8 +296,11 @@ function driveLink_(u) {
    and Google photo addresses only. */
 function photoData_(url) {
   try {
-    const host = (String(url).match(/^https:\/\/([^\/?#]+)/) || [])[1] || '';
-    if (!/(^|\.)(shelterluv\.com|amazonaws\.com|cloudfront\.net|googleusercontent\.com|google\.com)$/i.test(host)) return json_({ ok: false });
+    const data = JSON.parse(getDataJson_());
+    const listed = {};
+    (data.dogs || []).forEach(d => (d.photos || []).forEach(p => listed[p] = true));
+    (data.news || []).forEach(n => { if (n.photo) listed[n.photo] = true; });
+    if (!listed[url] || !/^https:\/\//.test(url)) return json_({ ok: false });
     const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
     const type = String(r.getHeaders()['Content-Type'] || 'image/jpeg').split(';')[0];
     if (r.getResponseCode() !== 200 || !/^image\//.test(type) || r.getBlob().getBytes().length > 6e6) return json_({ ok: false });
@@ -280,6 +316,12 @@ function doPost(e) {
     if (d.website) return json_({ ok: true }); // spam trap
     if (!d.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email || '')) return json_({ ok: false, error: 'missing' });
 
+    const cache = CacheService.getScriptCache();
+    const who = 'inq_' + String(d.email).toLowerCase().replace(/[^a-z0-9@._-]/g, '').slice(0, 200);
+    const today = 'inq_day_' + Utilities.formatDate(new Date(), TZ, 'yyyyMMdd');
+    const mine = Number(cache.get(who) || 0), all = Number(cache.get(today) || 0);
+    if (mine >= MAX_INQUIRIES_PER_PERSON_PER_HOUR || all >= MAX_INQUIRIES_PER_DAY) return json_({ ok: false, error: 'busy' });
+    cache.put(who, String(mine + 1), 3600); cache.put(today, String(all + 1), 21600);
     const kind = /foster/i.test(d.kind || '') ? 'Foster' : 'Question';
     const row = [new Date(), clip(d.dogName, 120), clip(d.name), clip(d.email), clip(d.phone, 40), clip(d.town),
       clip(d.home, 60), clip(d.pets), clip(d.message, 3000), '', kind];

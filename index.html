@@ -341,6 +341,7 @@ const SAMPLE = (()=> {
 
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
+const safeUrl = u => /^https?:\/\//i.test(String(u||'').trim()) ? String(u).trim() : '';
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yes = v => /^(y|yes|true|x|✓|1)$/i.test(String(v||'').trim());
 const isPuppy = d => /(week|month|mo\b|puppy)/i.test(d.age||'');
@@ -357,17 +358,30 @@ function hashStr(s){ let h=2166136261; for(const c of s){ h^=c.charCodeAt(0); h=
 /* ---------- data ---------- */
 let DATA = null;
 const CACHE_KEY='aloha-ilio-data-v1';
+async function fetchFresh(){
+  const r = await fetch(CONFIG.SCRIPT_URL+(CONFIG.SCRIPT_URL.includes('?')?'&':'?')+'t='+Date.now());
+  const j = await r.json();
+  if(!j.dogs) throw new Error('bad data');
+  try{ localStorage.setItem(CACHE_KEY, JSON.stringify(j)); }catch(e){}
+  return j;
+}
+/* Show the dogs from the last visit right away (the Google script can take a few seconds
+   to wake up), then swap in the fresh list as soon as it arrives. */
 async function load(){
   if(!CONFIG.SCRIPT_URL){ DATA = SAMPLE; return; }
-  try{
-    const r = await fetch(CONFIG.SCRIPT_URL+(CONFIG.SCRIPT_URL.includes('?')?'&':'?')+'t='+Date.now());
-    const j = await r.json();
-    if(!j.dogs) throw new Error('bad data');
-    DATA = j; try{ localStorage.setItem(CACHE_KEY, JSON.stringify(j)); }catch(e){}
-  }catch(e){
-    let c=null; try{ c=JSON.parse(localStorage.getItem(CACHE_KEY)); }catch(_){}
-    DATA = c ? Object.assign(c,{offline:true}) : {dogs:[],events:[],failed:true};
+  let cached=null; try{ cached=JSON.parse(localStorage.getItem(CACHE_KEY)); }catch(_){}
+  const fresh = fetchFresh();
+  if(cached && (cached.dogs||[]).length){
+    DATA = Object.assign(cached,{stale:true});
+    fresh.then(j=>{
+      const changed = JSON.stringify({d:j.dogs,e:j.events,n:j.news}) !== JSON.stringify({d:cached.dogs,e:cached.events,n:cached.news});
+      DATA = j;
+      if(changed && !$('#modal').innerHTML && document.activeElement!==$('#q')) route(true);
+    }).catch(()=>{ DATA.offline = true; $('#demo').innerHTML = '<div class="demo">You’re offline. Showing the dogs from your last visit.</div>'; });
+    return;
   }
+  try{ DATA = await fresh; }
+  catch(e){ DATA = cached ? Object.assign(cached,{offline:true}) : {dogs:[],events:[],failed:true}; }
 }
 const visibleDogs = () => (DATA.dogs||[]).filter(d => !/adopted|hidden|hold/i.test(d.status||'') && d.name);
 const newsItems = () => (DATA.news||[]).filter(n=>n.title).sort((a,b)=>(yes(b.pin)-yes(a.pin)) || String(b.date||'').localeCompare(String(a.date||'')));
@@ -387,7 +401,7 @@ function viewNews(){
     return `<article class="post ${yes(n.pin)?'pin':''}">${n.photo?`<img loading="lazy" src="${esc(n.photo)}" alt="${esc(n.dog||n.title)}">`:''}
     <div class="tx"><span class="kind ${kindClass(n.kind)}">${KIND_ICON(n.kind)} ${esc(n.kind||'News')}</span>${yes(n.pin)?' <span class="kind wish">📌 Pinned</span>':''}
     <h3>${esc(n.title)}</h3>${text?`<p>${esc(text)}</p>`:''}<div class="when">${niceDate(n.date)}</div>
-    ${n.link?`<div class="actions"><a class="btn sec" href="${esc(n.link)}" target="_blank" rel="noopener">${/volunt/i.test(n.kind)?'Sign up / learn more':'Learn more'}</a></div>`:''}</div></article>`;}).join('') ||
+    ${safeUrl(n.link)?`<div class="actions"><a class="btn sec" href="${esc(safeUrl(n.link))}" target="_blank" rel="noopener">${/volunt/i.test(n.kind)?'Sign up / learn more':'Learn more'}</a></div>`:''}</div></article>`;}).join('') ||
     '<div class="box" style="text-align:center"><div style="font-size:2.5rem">📰</div><p><b>No news yet.</b> Check back soon!</p></div>'}</div>`;
 }
 const upcomingEvents = () => (DATA.events||[]).filter(e=>e.date && daysUntil(e.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
@@ -402,7 +416,15 @@ function dogOfTheDay(){
   const longStay = avail.filter(d=>yes(d.urgent));
   // Picks from the sheet win; otherwise the dogs who've waited longest get every other day
   const pool = (feat.length?feat:(longStay.length && dayNum%2===0 ? longStay : avail)).slice().sort((a,b)=>String(a.id).localeCompare(String(b.id)));
-  return pool[(dayNum + (hashStr(todayStr())%7)) % pool.length];
+  return pool[((dayNum>>(feat.length?0:1)) % pool.length + pool.length) % pool.length];
+}
+
+/* first real sentence of a story, skipping "Meet Koa!" headers and emoji-only lines */
+function blurb(d){
+  const parts = String(d.story||'').split(/\n+|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  const ok = parts.find(x => x.replace(/[^\p{L}]/gu,'').length > 25 && !new RegExp('^\\W*meet\\b','i').test(x));
+  const t = ok || parts[0] || '';
+  return t.length > 220 ? t.slice(0, 217).replace(/\s+\S*$/, '') + '…' : t;
 }
 
 /* ---------- adoption helpers ---------- */
@@ -482,7 +504,8 @@ async function openShare(d){
   m.innerHTML = `<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Share ${esc(d.name)}">
     <button class="x" id="mx" aria-label="Close">✕</button><h2>Share ${esc(d.name)}</h2>
     <p style="margin:4px 0 0;color:var(--muted)">Every share helps ${esc(d.name)} find a family.</p>
-    <img class="shareimg" id="simg" alt="Share picture of ${esc(d.name)}">
+    <div id="smaking" class="hint" style="text-align:center;padding:30px 0">🎨 Making ${esc(d.name)}’s picture…</div>
+    <img class="shareimg" id="simg" alt="Share picture of ${esc(d.name)}" hidden>
     <div class="sharebtns">
       <button class="btn pri" id="sgo">📤 Share picture</button>
       <button class="btn sec" id="ssave">⬇️ Save picture</button>
@@ -494,7 +517,8 @@ async function openShare(d){
   $('#mx').onclick = close; $('#mbg').onclick = e => { if (e.target.id === 'mbg') close(); };
   $('#scopy').onclick = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); $('#scopy').textContent = '✓ Copied'; } catch (e) { prompt('Copy this:', text + ' ' + url); } };
   let blob = null; const fname = 'Adopt-' + d.name.replace(/[^\w]+/g, '-') + '.png';
-  try { const c = await makeCard(d); $('#simg').src = c.toDataURL('image/png'); blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) { $('#simg').remove(); }
+  try { const c = await makeCard(d); if (!$('#simg')) return; $('#simg').src = c.toDataURL('image/png'); $('#simg').hidden = false; blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) { if ($('#simg')) $('#simg').remove(); }
+  if ($('#smaking')) $('#smaking').remove();
   $('#ssave').onclick = () => { if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; a.click(); };
   $('#sgo').onclick = async () => {
     const file = blob ? new File([blob], fname, { type: 'image/png' }) : null;
@@ -584,12 +608,25 @@ function eventBanner(){
   const when = n===0?'Today!':n===1?'Tomorrow!':`${DOW[dt.getDay()]}, ${MON[dt.getMonth()]} ${dt.getDate()}`;
   return `<a class="evbanner" href="#/events"><div class="d"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b></div><div><div class="t">Adoption event · ${when}</div><div class="s">${esc(e.title)}${e.place?' · '+esc(e.place):''}</div></div><span class="go">›</span></a>`;
 }
+function filteredDogs(){
+  let list = visibleDogs().slice().sort((a,b)=>(/pending/i.test(a.status)-/pending/i.test(b.status)) || String(b.added||'').localeCompare(String(a.added||'')));
+  for(const f of filters){ const fn=FILTERS.find(x=>x[0]===f)[2]; list=list.filter(fn); }
+  if(query){ const q=query.toLowerCase(); list=list.filter(d=>[d.name,d.breed,d.tagline,d.story].join(' ').toLowerCase().includes(q)); }
+  return list;
+}
+function gridHtml(list, all){
+  return `${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Apply from each dog’s page, or ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn sec" id="askfavs">💬 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
+    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${(DATA.failed||(!DATA.sample&&!all.length))?`${DATA.failed?'Couldn’t load the dogs right now.':'Our dog list is updating.'} You can see all our adoptable dogs on our adoption page.<div class="actions" style="justify-content:center"><a class="btn pri" href="${esc(CONFIG.ADOPT_PAGE_URL)}" target="_blank" rel="noopener">See adoptable dogs</a></div>`:filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
+}
+function renderGrid(){
+  const all = visibleDogs(), list = filteredDogs();
+  $('#gridwrap').innerHTML = gridHtml(list, all);
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',filters.has(b.dataset.f)));
+  const af=$('#askfavs'); if(af) af.onclick=()=>openForm(list.length===1?list[0]:{id:'',name:joinNames(list.map(d=>d.name)),many:true},'question');
+}
 function viewHome(){
   const all = visibleDogs();
   const dotd = dogOfTheDay();
-  let list = all.slice().sort((a,b)=>(/pending/i.test(a.status)-/pending/i.test(b.status)) || String(b.added||'').localeCompare(String(a.added||'')));
-  for(const f of filters){ const fn=FILTERS.find(x=>x[0]===f)[2]; list=list.filter(fn); }
-  if(query){ const q=query.toLowerCase(); list=list.filter(d=>[d.name,d.breed,d.tagline,d.story].join(' ').toLowerCase().includes(q)); }
   $('#app').innerHTML = `
     ${favNotes.map((t,i)=>`<div class="note"><div>${t} Mahalo for caring about our dogs.</div><button data-dismiss="${i}" aria-label="Dismiss">✕</button></div>`).join('')}
     ${eventBanner()}
@@ -597,20 +634,19 @@ function viewHome(){
       <div class="ph"><img src="${esc((dotd.photos||[])[0]||'')}" alt="${esc(dotd.name)}"><span class="ribbon">⭐ Dog of the Day</span></div>
       <div class="tx"><h2>Meet ${esc(dotd.name)}!</h2><div class="tag">${esc(dotd.tagline||'')}</div>
       <p>${[dotd.sex,dotd.age,dotd.size,dotd.breed].filter(Boolean).map(esc).join(' · ')}</p>
-      <p>${esc(String(dotd.story||'').split(/\n|(?<=[.!?])\s/)[0].slice(0,220))}</p>
+      <p>${esc(blurb(dotd))}</p>
       <div><span class="btn pri">Meet ${esc(dotd.name)} ›</span></div></div></a>`:''}
     ${newsTeaser()}
     <div class="sechead"><h2>Dogs looking for homes</h2><span>${all.length} dog${all.length===1?'':'s'}</span></div>
     <input class="search" id="q" type="search" placeholder="Search by name or breed" value="${esc(query)}">
     <div class="chips">${FILTERS.map(([k,l])=>`<button class="chip ${k==='favs'?'fav':''} ${filters.has(k)?'on':''}" data-f="${k}">${k==='favs'&&FAVS.size?l+' ('+FAVS.size+')':l}</button>`).join('')}</div>
-    ${filters.has('favs')&&list.length?`<div class="favbar"><span>You’ve saved ${list.length} dog${list.length>1?'s':''}. Apply from each dog’s page, or ask about ${list.length>1?'them all':'this pup'} in one message:</span><button class="btn sec" id="askfavs">💬 Ask about ${list.length>1?'all '+list.length:esc(list[0].name)}</button></div>`:''}
-    <div class="grid">${list.map(card).join('') || `<div class="empty" style="grid-column:1/-1">${(DATA.failed||(!DATA.sample&&!all.length))?`${DATA.failed?'Couldn’t load the dogs right now.':'Our dog list is updating.'} You can see all our adoptable dogs on our adoption page.<div class="actions" style="justify-content:center"><a class="btn pri" href="${esc(CONFIG.ADOPT_PAGE_URL)}" target="_blank" rel="noopener">See adoptable dogs</a></div>`:filters.has('favs')&&!FAVS.size?'No favorites yet. Tap the ♡ on any dog to save them here.':'No dogs match those filters. Try removing one.'}</div>`}</div>`;
-  const af=$('#askfavs'); if(af) af.onclick=()=>openForm(list.length===1?list[0]:{id:'',name:joinNames(list.map(d=>d.name)),many:true},'question');
-  $('#q').oninput = e => { query=e.target.value; const pos=e.target.selectionStart; viewHome(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); };
+    <div id="gridwrap"></div>`;
+  renderGrid();
+  $('#q').oninput = e => { query=e.target.value; renderGrid(); };
   document.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=()=>{ favNotes=[]; viewHome(); });
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); viewHome(); });
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; filters.has(f)?filters.delete(f):filters.add(f); renderGrid(); });
 }
-function gw(label,v){ if(!v) return ''; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?'✓':/^no/i.test(v)?'✕':'?'; const txt = yes(v)?label:/^no/i.test(v)?'Not '+label.charAt(0).toLowerCase()+label.slice(1):`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
+function gw(label,v){ if(!v) return ''; if(/older/i.test(v)) return `<span class="y">✓ ${esc(label.replace(/kids/,'older kids'))}</span>`; const c = yes(v)?'y':/^no/i.test(v)?'n':''; const icon = yes(v)?'✓':/^no/i.test(v)?'✕':'?'; const txt = yes(v)?label:/^no/i.test(v)?'Not '+label.charAt(0).toLowerCase()+label.slice(1):`${label}: ${v}`; return `<span class="${c}">${icon} ${esc(txt)}</span>`; }
 function viewDog(id){
   const d = (DATA.dogs||[]).find(x=>String(x.id)===id);
   if(!d || /adopted|hidden/i.test(d.status||'')){
@@ -667,7 +703,7 @@ function viewEvents(){
     <div><h3>${esc(e.title)}</h3><div class="when">${n===0?'Today · ':n===1?'Tomorrow · ':''}${e.start?fmtTime(e.start)+(e.end?' – '+fmtTime(e.end):''):''}</div>
     <div class="where">📍 ${esc([e.place,e.address&&e.address!==e.place?e.address:''].filter(Boolean).join(' · '))}</div>
     ${e.details?`<p>${esc(e.details)}</p>`:''}
-    <div class="actions">${map?`<a class="btn sec" href="${map}" target="_blank" rel="noopener">Map</a>`:''}<button class="btn ghost" data-ics="${i}">Add to calendar</button>${e.link?`<a class="btn ghost" href="${esc(e.link)}" target="_blank" rel="noopener">More info</a>`:''}</div></div></div>`;}).join('') ||
+    <div class="actions">${map?`<a class="btn sec" href="${map}" target="_blank" rel="noopener">Map</a>`:''}<button class="btn ghost" data-ics="${i}">Add to calendar</button>${safeUrl(e.link)?`<a class="btn ghost" href="${esc(safeUrl(e.link))}" target="_blank" rel="noopener">More info</a>`:''}</div></div></div>`;}).join('') ||
     `<div class="box" style="text-align:center"><div style="font-size:2.5rem">📅</div><p><b>No events are scheduled right now.</b><br>Check back soon, or follow us on <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> for announcements. You can also meet dogs by appointment.</p></div>`}</div>`;
   document.querySelectorAll('[data-ics]').forEach(b=>b.onclick=()=>ics(ev[+b.dataset.ics]));
 }
@@ -723,6 +759,7 @@ function openForm(d, kind){
     let ok=false;
     if(CONFIG.SCRIPT_URL){
       try{ const r=await fetch(CONFIG.SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)}); const j=await r.json(); ok=!!j.ok; }catch(err){ ok=false; }
+      if(!$('#fsub')) return; // closed while sending
     } else { await new Promise(r=>setTimeout(r,600)); ok='demo'; }
     if(ok){
       $('.sheet').innerHTML=`<div class="ok"><div class="big">🐾</div><h2>Mahalo, ${esc(fd.name.split(' ')[0])}!</h2><p>${F?`Your foster request for ${esc(d.name)} is on its way. The team will call you soon.`:`Your question about ${esc(d.name)} is on its way. Our team will be in touch soon.`}</p>${F?'':`<p><a class="btn sec" href="${esc(applyUrl(d))}" target="_blank" rel="noopener">🐾 Apply to adopt ${esc(d.name)}</a></p>`}${ok==='demo'?'<p style="color:#6b4e00;font-size:.85rem">(Preview mode: nothing was actually sent.)</p>':''}<button class="btn pri" id="mdone">Done</button></div>`;
@@ -736,7 +773,7 @@ function openForm(d, kind){
 }
 
 /* ---------- router ---------- */
-function route(){
+function route(keepScroll){
   const h=location.hash.replace(/^#/,'')||'/';
   const tab = h.startsWith('/news')?'news':h.startsWith('/events')?'events':h.startsWith('/adopt')?'adopt':'dogs';
   document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
@@ -747,13 +784,13 @@ function route(){
   else if(tab==='events') viewEvents();
   else if(tab==='adopt') viewAdopt();
   else viewHome();
-  if(!h.startsWith('/') || h!==route.last) window.scrollTo(0,0);
+  if(keepScroll!==true && (!h.startsWith('/') || h!==route.last)) window.scrollTo(0,0);
   route.last=h;
 }
 document.addEventListener('click', e=>{
   const h = e.target.closest('.heart'); if(!h) return;
   e.preventDefault(); e.stopPropagation(); toggleFav(h.dataset.fav);
-  if(filters.has('favs') && (location.hash||'#/')==='#/') viewHome();
+  if(filters.has('favs') && $('#gridwrap')) renderGrid();
 }, true);
 (async()=>{
   await load();
@@ -761,7 +798,7 @@ document.addEventListener('click', e=>{
   $('#demo').innerHTML = DATA.sample ? '<div class="demo">Preview with sample dogs. Real dogs appear once the Google Sheet is connected.</div>'
     : DATA.offline ? '<div class="demo">You’re offline. Showing the dogs from your last visit.</div>' : '';
   $('#foot').innerHTML = `<b>${esc(CONFIG.ORG_NAME)}</b> · Keaʻau, Hawaiʻi<br>📞 <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> · ✉️ <a href="mailto:${esc(CONFIG.EMAIL)}">Email us</a> · ${esc(CONFIG.HOURS)}<br><a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> · <a href="#/cards">Print kennel cards</a>`;
-  addEventListener('hashchange',route); route();
+  addEventListener('hashchange',()=>route()); route();
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
