@@ -9,4 +9,4 @@ crons = ["*/10 * * * *"]
 
 [[kv_namespaces]]
 binding = "NOTIFY"
-id = "PASTE_KV_ID_HERE"
+id = "75b64387440e458aa90f972607a9a91c"
