@@ -13,6 +13,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <script src="lib/qrcode.js" defer></script>
+<script src="push-client.js" defer></script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -245,6 +246,14 @@ nav.tabs .ic .icn{width:24px;height:24px;vertical-align:0}
 /* modal form */
 .modal{position:fixed;inset:0;background:rgba(20,30,28,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:641px){.modal{align-items:center}}
+.pushopt .po-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.pushopt .po-row input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--teal)}
+.pushopt .po-row b{display:block}.pushopt .po-row small{display:block;color:var(--muted);margin-top:2px;line-height:1.4}
+.pushopt .po-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.pushopt .po-btns button{border:2px solid var(--teal);background:transparent;color:var(--teal);border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.pushopt .po-btns .po-main{background:var(--teal);color:#fff}
+.pushopt .po-msg,.pushopt .po-note{color:var(--muted);font-size:.92rem;margin:12px 0 0;line-height:1.45}
+.notifycta{display:block;margin:18px auto 0;border:2px solid var(--teal);background:transparent;color:var(--teal);border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
 .sheet{background:var(--sand);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
 @media (min-width:641px){.sheet{border-radius:24px}}
 .sheet h2{font-size:1.5rem;color:var(--teal-d)}
@@ -567,11 +576,25 @@ let FAVS = new Set(); try{ FAVS = new Set(JSON.parse(localStorage.getItem(FAV_KE
 let FAV_NAMES = {}; try{ FAV_NAMES = JSON.parse(localStorage.getItem(FAV_KEY+'-names')||'{}'); }catch(e){}
 const saveFavs = () => { try{ localStorage.setItem(FAV_KEY, JSON.stringify([...FAVS])); localStorage.setItem(FAV_KEY+'-names', JSON.stringify(FAV_NAMES)); }catch(e){} };
 const isFav = id => FAVS.has(String(id));
+const NCFG={app:'al',api:'https://ohana-reminders.lewisdiwinslio.workers.dev',favs:()=>[...FAVS],prefs:[
+  {id:'newdogs',label:'New dogs',hint:'When a new dog is listed and looking for a home'},
+  {id:'events',label:'Adoption events',hint:'A reminder the morning before each event'},
+  {id:'favs',label:'Your favorites',hint:'If a dog you saved gets an adoption pending or finds a home'}]};
+function openNotify(){
+  const m=$('#modal');
+  m.innerHTML=`<div class="modal" id="mbg"><div class="sheet" role="dialog" aria-label="Notifications">
+    <button class="x" id="mx" aria-label="Close">${ic('close')}</button>
+    <h2>Get notified</h2><p style="margin:4px 0 0;color:var(--muted)">Choose what you'd like to hear about. Nothing is sent unless you turn it on, and you can stop any time.</p>
+    <div id="nopts"></div></div></div>`;
+  const close=()=>{ m.innerHTML=''; };
+  $('#mx').onclick=close; $('#mbg').onclick=e=>{ if(e.target.id==='mbg') close(); };
+  if(window.PushOpt) PushOpt.render($('#nopts'),NCFG); else $('#nopts').innerHTML='<p class="hint">Still loading. Try again in a moment.</p>';
+}
 function toggleFav(id, btn){
   id=String(id);
   if(FAVS.has(id)){ FAVS.delete(id); delete FAV_NAMES[id]; }
   else { FAVS.add(id); const d=(DATA.dogs||[]).find(x=>String(x.id)===id); if(d) FAV_NAMES[id]=d.name; }
-  saveFavs();
+  saveFavs(); if(window.PushOpt) PushOpt.syncFavs(NCFG);
   document.querySelectorAll(`[data-fav="${CSS.escape(id)}"]`).forEach(b=>{ b.classList.toggle('on',isFav(id)); b.innerHTML=ic(isFav(id)?'heartf':'heart'); b.setAttribute('aria-pressed',isFav(id)); b.classList.remove('pop'); void b.offsetWidth; if(isFav(id)) b.classList.add('pop'); });
   const c=document.querySelector('.chip.fav'); if(c) c.innerHTML=`${ic('heartf')} My favorites${FAVS.size?' ('+FAVS.size+')':''}`;
 }
@@ -705,7 +728,7 @@ function ics(e){
 }
 function viewEvents(){
   const ev = upcomingEvents();
-  $('#app').innerHTML = `<div class="sechead"><h2>Upcoming adoption events</h2></div>
+  $('#app').innerHTML = `<div class="sechead"><h2>Upcoming adoption events</h2></div><button class="notifycta" data-notify>Remind me before events</button>
   <div class="evlist">${ev.map((e,i)=>{ const dt=parseDate(e.date); const n=daysUntil(e.date);
     const map = e.address||e.place ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.place,e.address].filter(Boolean).join(', '))}`:'';
     return `<div class="ev"><div class="d"><span>${MON[dt.getMonth()]}</span><b>${dt.getDate()}</b><span>${DOW[dt.getDay()]}</span></div>
@@ -807,7 +830,8 @@ document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=ic(e.dataset.ico
   checkFavs();
   $('#demo').innerHTML = DATA.sample ? '<div class="demo">Preview with sample dogs. Real dogs appear once the Google Sheet is connected.</div>'
     : DATA.offline ? '<div class="demo">You’re offline. Showing the dogs from your last visit.</div>' : '';
-  $('#foot').innerHTML = `<b>${esc(CONFIG.ORG_NAME)}</b> · Keaʻau, Hawaiʻi<br>${ic('call')} <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> · ${ic('mail')} <a href="mailto:${esc(CONFIG.EMAIL)}">Email us</a> · ${esc(CONFIG.HOURS)}<br><a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> · <a href="#/cards">Print kennel cards</a>`;
+  $('#foot').innerHTML = `<b>${esc(CONFIG.ORG_NAME)}</b> · Keaʻau, Hawaiʻi<br>${ic('call')} <a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a> · ${ic('mail')} <a href="mailto:${esc(CONFIG.EMAIL)}">Email us</a> · ${esc(CONFIG.HOURS)}<br><a href="${esc(CONFIG.WEBSITE)}" target="_blank" rel="noopener">Website</a> · <a href="${esc(CONFIG.FACEBOOK)}" target="_blank" rel="noopener">Facebook</a> · <a href="#/cards">Print kennel cards</a><br><button class="notifycta" data-notify>Get notified about new dogs and events</button>`;
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-notify]')){ e.preventDefault(); openNotify(); } });
   addEventListener('hashchange',()=>route()); route();
   if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
