@@ -590,9 +590,9 @@ const FILTERS = [
   ['favs','♥ My favorites',d=>isFav(d.id)],
   ['wait','⏳ Waiting longest',d=>yes(d.urgent)],
   ['puppy','Puppies',isPuppy],['senior','Seniors',isSenior],
+  ['female','Females',d=>/^f/i.test(d.sex)],['male','Males',d=>/^m/i.test(d.sex)],
   ['small','Small',d=>/small/i.test(d.size)],['medium','Medium',d=>/medium/i.test(d.size)],['large','Large',d=>/large|x-?large/i.test(d.size)],
-  ['kids','Good with kids',d=>/^(y|yes|older)/i.test(d.kids||'')],['dogs','Good with dogs',d=>yes(d.dogs)],['cats','Good with cats',d=>yes(d.cats)],
-  ['female','Girls',d=>/^f/i.test(d.sex)],['male','Boys',d=>/^m/i.test(d.sex)]
+  ['kids','Good with kids',d=>/^(y|yes|older)/i.test(d.kids||'')],['dogs','Good with dogs',d=>yes(d.dogs)],['cats','Good with cats',d=>yes(d.cats)]
 ];
 function card(d){
   const isNew = d.added && daysUntil(d.added) > -8;
